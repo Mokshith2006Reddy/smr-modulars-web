@@ -10,6 +10,7 @@ const navLinks = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
   { label: 'Why Us', href: '#why-us' },
+  { label: 'Pricing', href: '#pricing' },
   { label: 'Projects', href: '#projects' },
   { label: 'Contact', href: '#contact' },
 ];
@@ -44,22 +45,22 @@ export function Header({ onOpenQuote }: HeaderProps) {
             </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-8" aria-label="Primary navigation">
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8" aria-label="Primary navigation">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="text-foreground/80 hover:text-primary font-medium transition-colors duration-300"
+                className="text-foreground/80 hover:text-primary font-medium whitespace-nowrap transition-colors duration-300"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-4 shrink-0">
+          <div className="hidden lg:flex items-center gap-4 shrink-0">
             <a
               href="tel:7720076066"
-              className="flex items-center gap-2 text-primary font-medium hover:text-gold transition-colors"
+              className="flex items-center gap-2 text-primary font-medium whitespace-nowrap hover:text-gold transition-colors"
             >
               <Phone className="w-4 h-4" />
               <span>7720076066</span>
@@ -76,7 +77,7 @@ export function Header({ onOpenQuote }: HeaderProps) {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden p-2 rounded-md text-foreground hover:bg-secondary transition-colors"
+            className="lg:hidden p-2 rounded-md text-foreground hover:bg-secondary transition-colors"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -85,7 +86,7 @@ export function Header({ onOpenQuote }: HeaderProps) {
         </div>
 
         {mobileOpen && (
-          <div className="md:hidden mt-4 pb-4 border-t border-border pt-4 space-y-3">
+          <div className="lg:hidden mt-4 pb-4 border-t border-border pt-4 space-y-3">
             <nav className="flex flex-col space-y-2" aria-label="Mobile navigation">
               {navLinks.map((link) => (
                 <a

@@ -36,8 +36,9 @@ export function Hero({ onOpenAdvisor }: HeroProps) {
             Crafting Spaces That <span className="text-gradient-gold">Inspire</span>
           </h1>
           <p className="text-cream/85 text-lg md:text-xl leading-relaxed mb-8">
-            With our own wood factory and 13+ years of excellence, we transform your vision into
-            stunning reality. Over 50+ projects completed nationwide.
+            Backed by our own plywood manufacturing unit in Mysore, certified &amp; registered
+            architects, and 15+ years of interior excellence. Budget-friendly luxury with a
+            10-year written assurance on plywood.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 mb-12">
@@ -69,16 +70,16 @@ export function Hero({ onOpenAdvisor }: HeroProps) {
 
           <div className="grid grid-cols-3 gap-6 pt-8 border-t border-cream/20 max-w-lg">
             <div>
-              <p className="text-2xl sm:text-3xl font-serif font-bold text-gold">13+</p>
+              <p className="text-2xl sm:text-3xl font-serif font-bold text-gold">15+</p>
               <p className="text-xs sm:text-sm text-cream/75 mt-1">Years Experience</p>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-serif font-bold text-gold">50+</p>
-              <p className="text-xs sm:text-sm text-cream/75 mt-1">Projects Done</p>
+              <p className="text-2xl sm:text-3xl font-serif font-bold text-gold">10 Yrs</p>
+              <p className="text-xs sm:text-sm text-cream/75 mt-1">Written Plywood Assurance</p>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-serif font-bold text-gold">Own</p>
-              <p className="text-xs sm:text-sm text-cream/75 mt-1">Wood Factory</p>
+              <p className="text-2xl sm:text-3xl font-serif font-bold text-gold">Mysore</p>
+              <p className="text-xs sm:text-sm text-cream/75 mt-1">Own Plywood Unit</p>
             </div>
           </div>
         </div>

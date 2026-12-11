@@ -28,8 +28,13 @@ export function QuoteModal({ open, project, defaultInterest, onClose }: QuoteMod
       setServiceInterest(project.category);
       setMessage(`I would like a quote similar to "${project.project_name}".`);
     } else if (defaultInterest) {
-      setServiceInterest(defaultInterest);
-      setMessage('');
+      if (defaultInterest.startsWith('Package ')) {
+        setServiceInterest('Full Home Interior');
+        setMessage(`Interested in ${defaultInterest}.`);
+      } else {
+        setServiceInterest(defaultInterest);
+        setMessage('');
+      }
     }
   }, [open, project, defaultInterest]);
 

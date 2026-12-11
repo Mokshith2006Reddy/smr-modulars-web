@@ -1,27 +1,36 @@
-import { Award, CheckCircle2, Factory, Users } from 'lucide-react';
+import { Award, CheckCircle2, Compass, Factory, ShieldCheck } from 'lucide-react';
 
 const highlights = [
-  'Custom Modular Solutions',
-  'Premium Quality Materials',
-  'Timely Project Delivery',
-  'After-Sales Support',
+  'Certified & Registered Architect',
+  '10 Years Written Assurance on Plywood',
+  'Budget-Friendly Interiors, Zero Compromise',
+  'Timely Delivery & After-Sales Support',
 ];
 
 const pillars = [
   {
     icon: Factory,
-    title: 'Own Wood Factory',
-    description: 'Complete control over quality with our in-house manufacturing facility',
+    title: 'Own Plywood Unit in Mysore',
+    description:
+      'Manufacturing technology equal to Century—we are direct vendors supplying plywood to Austin & Century.',
   },
   {
     icon: Award,
-    title: '13+ Years Excellence',
-    description: 'Over a decade of trusted expertise in interior design',
+    title: '15+ Years Interior Excellence',
+    description:
+      'Over fifteen years of trusted craftsmanship across 50+ completed projects with highly satisfied homeowners.',
   },
   {
-    icon: Users,
-    title: '50+ Projects Nationwide',
-    description: 'Successfully transformed spaces across the country',
+    icon: ShieldCheck,
+    title: '10 Years Written Plywood Assurance',
+    description:
+      'Written 10-year assurance on plywood plus 10-year warranty on stainless steel kitchen pull-out baskets.',
+  },
+  {
+    icon: Compass,
+    title: 'Certified & Registered Architect',
+    description:
+      'Space-planned by certified architects so every kitchen, wardrobe, study, and TV unit fits with precision.',
   },
 ];
 
@@ -36,34 +45,33 @@ export function About() {
               Transforming Spaces with Passion &amp; Precision
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-6">
-              At SMR Modulars, we believe that every space tells a story. With our own wood factory
-              and 13+ years of dedicated experience, we bring unmatched quality and craftsmanship to
-              every project. Our team of skilled designers and craftsmen work together to create
-              interiors that are both functional and aesthetically pleasing.
+              At SMR Modulars, we bring 15+ years of interior design expertise backed by our own
+              plywood manufacturing unit in Mysore—built with technology equal to Century, as
+              vendors supplying plywood to leading brands like Austin &amp; Century.
             </p>
             <p className="text-muted-foreground leading-relaxed mb-8">
-              Having completed 50+ projects nationwide, we understand the unique needs of each
-              client and deliver customized solutions that exceed expectations. From concept to
-              completion, we ensure excellence at every step.
+              Led by certified &amp; registered architects and skilled craftsmen, we deliver
+              budget-friendly modular interiors without ever compromising on quality—backed by a
+              10-year written assurance on plywood.
             </p>
 
             <div className="grid sm:grid-cols-2 gap-3">
               {highlights.map((item) => (
                 <div key={item} className="flex items-center gap-3">
                   <CheckCircle2 className="w-5 h-5 text-gold shrink-0" />
-                  <span className="text-foreground font-medium">{item}</span>
+                  <span className="text-foreground font-medium text-sm">{item}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="grid gap-6">
+          <div className="grid gap-5">
             {pillars.map((pillar) => {
               const Icon = pillar.icon;
               return (
                 <div
                   key={pillar.title}
-                  className="card-elevated p-6 flex items-start gap-4 transition-transform duration-300 hover:-translate-y-0.5"
+                  className="card-elevated p-5 flex items-start gap-4 transition-transform duration-300 hover:-translate-y-0.5"
                 >
                   <div className="p-3 rounded-lg bg-gold/10 shrink-0">
                     <Icon className="w-6 h-6 text-gold" />
@@ -72,7 +80,9 @@ export function About() {
                     <h3 className="text-lg font-serif font-semibold text-foreground mb-1">
                       {pillar.title}
                     </h3>
-                    <p className="text-muted-foreground text-sm">{pillar.description}</p>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      {pillar.description}
+                    </p>
                   </div>
                 </div>
               );

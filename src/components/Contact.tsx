@@ -121,7 +121,7 @@ export function Contact() {
                 <div>
                   <p className="text-primary-foreground/60 text-sm">Service Area</p>
                   <p className="text-primary-foreground font-medium">
-                    Pan-India Delivery · Own Wood Factory
+                    Own Mysore Plywood Unit · Pan-India Delivery
                   </p>
                 </div>
               </div>

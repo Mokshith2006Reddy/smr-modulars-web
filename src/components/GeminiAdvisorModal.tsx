@@ -50,9 +50,9 @@ function buildFallbackPlan(roomType: string, dimensions: string, finish: string,
   return {
     headline: `Tailored ${roomType} Concept for ${dimensions} (${finish} Finish)`,
     materials: [
-      'Factory-pressed BWR/HDHMR board with 2mm PUR edge-banding',
-      `${finish} exterior laminates / acrylic shutters`,
-      'Soft-close European-grade hinges & telescopic channels',
+      'Own Mysore unit BWR/BWP Gurjan or 19mm MR Plywood (10-Yr Written Assurance)',
+      `${finish} — 1mm outer mica / acrylic & 0.8mm fabric inner laminate`,
+      'Soft-close box hinges, drawer channels & 10-yr warranty stainless baskets',
     ],
     layoutTips: tipsByRoom[roomType] ?? tipsByRoom['Full Home Interior'],
     estimatedTimeline: roomType === 'Full Home Interior' ? '4–6 Weeks (Factory + Install)' : '2–3 Weeks (Factory + Install)',
@@ -80,7 +80,8 @@ export function GeminiAdvisorModal({
     e.preventDefault();
     setLoading(true);
 
-    const prompt = `You are a senior modular interior architect at SMR Modulars (13+ years experience, own wood factory in India).
+    const prompt = `You are a senior certified architect at SMR Modulars (15+ years experience, own Mysore plywood manufacturing unit supplying ply to Austin & Century, 10-year written plywood assurance).
+Official rates: Wardrobes/TV/Study ₹1,100 (MR Grade), ₹1,250 (BWR Gurjan), ₹1,350 (BWP Gurjan), ₹1,450 (BWP Pure Neem Gurjan) per sq.ft; Kitchen ₹1,350 (Wired+Glossy), ₹1,550 (Acrylic), ₹1,700 (Tandem+Acrylic) per sq.ft.
 Create a concise, practical interior recommendation in valid JSON ONLY (no markdown fences) with keys:
 "headline" (string),
 "materials" (array of 3 concise bullet strings),

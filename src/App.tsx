@@ -6,6 +6,7 @@ import { Footer } from './components/Footer';
 import { GeminiAdvisorModal } from './components/GeminiAdvisorModal';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import { PricingPackages } from './components/PricingPackages';
 import { ProjectGalleryModal } from './components/ProjectGalleryModal';
 import { Projects } from './components/Projects';
 import { QuoteModal } from './components/QuoteModal';
@@ -16,9 +17,9 @@ import type { Project, ServiceItem } from './types/database';
 const FALLBACK_SERVICES: ServiceItem[] = [
   {
     id: 1,
-    service_name: '13+ Years of Excellence',
+    service_name: '15+ Years of Excellence',
     description:
-      'Over a decade of delivering exceptional interior design solutions with unmatched expertise and dedication.',
+      '15+ years in interior design backed by our Mysore plywood manufacturing unit and certified architects.',
     cover_image: '/images/smr/hero-interior.jpg',
     icon_name: 'award',
     display_order: 1,
@@ -155,6 +156,11 @@ export function App() {
           onSelectServiceCategory={(category) => setSelectedCategory(category)}
           onOpenQuote={(serviceName) =>
             setQuoteModalState({ open: true, project: null, defaultInterest: serviceName })
+          }
+        />
+        <PricingPackages
+          onRequestQuote={(packageLabel) =>
+            setQuoteModalState({ open: true, project: null, defaultInterest: packageLabel })
           }
         />
         <Projects

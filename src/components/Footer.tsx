@@ -11,8 +11,8 @@ export function Footer() {
               SMR <span className="text-gold">Modulars</span>
             </h3>
             <p className="text-cream/70 text-sm leading-relaxed">
-              Transforming spaces with 13+ years of excellence. Your trusted partner for premium
-              interior design solutions backed by our own wood factory.
+              Transforming spaces with 15+ years of excellence. Own Mysore plywood manufacturing
+              unit, certified architects, and 10-year written assurance on plywood.
             </p>
           </div>
 
@@ -36,6 +36,12 @@ export function Footer() {
                 className="block text-cream/70 hover:text-gold transition-colors duration-300 text-sm"
               >
                 Why Us
+              </a>
+              <a
+                href="#pricing"
+                className="block text-cream/70 hover:text-gold transition-colors duration-300 text-sm"
+              >
+                Pricing
               </a>
               <a
                 href="#projects"
