@@ -58,11 +58,11 @@ export function Header({ onOpenQuote }: HeaderProps) {
 
           <div className="hidden md:flex items-center gap-4 shrink-0">
             <a
-              href="tel:9966966006"
+              href="tel:7720076066"
               className="flex items-center gap-2 text-primary font-medium hover:text-gold transition-colors"
             >
               <Phone className="w-4 h-4" />
-              <span>9966966006</span>
+              <span>7720076066</span>
             </a>
             <button
               type="button"
@@ -100,11 +100,11 @@ export function Header({ onOpenQuote }: HeaderProps) {
             </nav>
             <div className="pt-2 border-t border-border flex flex-col gap-3">
               <a
-                href="tel:9966966006"
+                href="tel:7720076066"
                 className="flex items-center gap-2 px-2 py-1 text-primary font-medium"
               >
                 <Phone className="w-4 h-4" />
-                <span>9966966006</span>
+                <span>7720076066</span>
               </a>
               <div className="flex gap-2">
                 <button

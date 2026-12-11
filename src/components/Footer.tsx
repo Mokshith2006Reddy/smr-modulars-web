@@ -56,11 +56,11 @@ export function Footer() {
             <h4 className="font-semibold mb-4">Contact Us</h4>
             <div className="space-y-3">
               <a
-                href="tel:9966966006"
+                href="tel:7720076066"
                 className="flex items-center gap-2 text-cream/70 hover:text-gold transition-colors duration-300 text-sm"
               >
                 <Phone className="w-4 h-4" />
-                <span>9966966006</span>
+                <span>7720076066</span>
               </a>
               <a
                 href="mailto:infosmrinteriors@gmail.com"
@@ -91,7 +91,7 @@ export function Footer() {
                 <Instagram className="w-4 h-4" />
               </a>
               <a
-                href="tel:9966966006"
+                href="tel:7720076066"
                 aria-label="Call SMR Modulars"
                 className="p-2.5 rounded-lg bg-cream/10 hover:bg-gold/20 text-cream/80 hover:text-gold transition-colors duration-300"
               >

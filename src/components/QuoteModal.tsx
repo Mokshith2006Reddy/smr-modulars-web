@@ -167,7 +167,7 @@ export function QuoteModal({ open, project, defaultInterest, onClose }: QuoteMod
                     required
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder="e.g. 9966966006"
+                    placeholder="e.g. 7720076066"
                     className="w-full h-10 rounded-md border border-border bg-secondary px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>

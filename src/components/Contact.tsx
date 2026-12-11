@@ -77,13 +77,13 @@ export function Contact() {
             </p>
 
             <div className="space-y-6">
-              <a href="tel:9966966006" className="flex items-center gap-4 group">
+              <a href="tel:7720076066" className="flex items-center gap-4 group">
                 <div className="p-3 rounded-lg bg-primary-foreground/10 group-hover:bg-gold/20 transition-colors duration-300">
                   <Phone className="w-5 h-5 text-gold" />
                 </div>
                 <div>
                   <p className="text-primary-foreground/60 text-sm">Phone</p>
-                  <p className="text-primary-foreground font-medium">9966966006</p>
+                  <p className="text-primary-foreground font-medium">7720076066</p>
                 </div>
               </a>
 
