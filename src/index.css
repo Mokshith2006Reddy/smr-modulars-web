@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 40 33% 98%;
+  --foreground: 25 20% 15%;
+  --card: 40 30% 96%;
+  --card-foreground: 25 20% 15%;
+  --popover: 40 30% 96%;
+  --popover-foreground: 25 20% 15%;
+  --primary: 25 45% 25%;
+  --primary-foreground: 40 33% 98%;
+  --secondary: 35 25% 92%;
+  --secondary-foreground: 25 20% 15%;
+  --muted: 35 20% 90%;
+  --muted-foreground: 25 15% 45%;
+  --accent: 38 70% 50%;
+  --accent-foreground: 25 20% 10%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 40 33% 98%;
+  --border: 35 20% 85%;
+  --input: 35 20% 85%;
+  --ring: 25 45% 25%;
+  --radius: 0.5rem;
+  --wood-dark: 25 50% 18%;
+  --wood-medium: 25 40% 30%;
+  --wood-light: 30 35% 45%;
+  --cream: 40 33% 96%;
+  --cream-dark: 35 25% 90%;
+  --gold: 38 70% 50%;
+  --gold-light: 40 65% 65%;
+  --gradient-hero: linear-gradient(135deg, hsl(25 50% 18% / 0.95), hsl(25 40% 30% / 0.85));
+  --gradient-card: linear-gradient(180deg, hsl(40 30% 96%), hsl(35 25% 92%));
+  --gradient-gold: linear-gradient(135deg, hsl(38 70% 50%), hsl(40 65% 65%));
+  --shadow-soft: 0 4px 20px hsl(25 20% 15% / 0.08);
+  --shadow-medium: 0 8px 30px hsl(25 20% 15% / 0.12);
+  --shadow-elevated: 0 20px 50px hsl(25 20% 15% / 0.15);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-serif;
+  }
+}
+
+@layer components {
+  .container-max {
+    max-width: 80rem;
+    margin-inline: auto;
+  }
+
+  .section-padding {
+    @apply py-16 px-4 sm:px-8 md:py-24;
+  }
+
+  .btn-accent {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
+    padding: 0.75rem 2rem;
+    border-radius: var(--radius);
+    @apply font-medium transition-all duration-300 shadow-soft hover:brightness-105 active:scale-[0.99];
+  }
+
+  .card-elevated {
+    background-color: hsl(var(--card));
+    border-radius: 0.75rem;
+    box-shadow: var(--shadow-soft);
+    border: 1px solid hsl(var(--border) / 0.7);
+  }
+
+  .text-gradient-gold {
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
