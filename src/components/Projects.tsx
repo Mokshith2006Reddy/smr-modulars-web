@@ -45,7 +45,7 @@ export function Projects({
   }, [projects, selectedCategory]);
 
   return (
-    <section id="projects" className="section-padding bg-secondary">
+    <section id="projects" className="section-padding bg-luxury-warm relative overflow-hidden">
       <div className="container-max">
         <div className="text-center mb-10">
           <p className="text-gold font-medium mb-2">Our Portfolio</p>

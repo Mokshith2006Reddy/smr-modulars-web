@@ -63,7 +63,7 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="section-padding bg-primary">
+    <section id="contact" className="section-padding bg-luxury-dark-wood relative overflow-hidden">
       <div className="container-max">
         <div className="grid lg:grid-cols-2 gap-12 items-start">
           <div>

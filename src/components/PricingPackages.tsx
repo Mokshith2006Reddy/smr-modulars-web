@@ -104,7 +104,7 @@ export function PricingPackages({ onRequestQuote }: PricingPackagesProps) {
   const estimatorSummary = `Hello SMR Modulars! I'd like a quotation for Package ${selectedPackage.slno} (${selectedPackage.name}): Wardrobe/TV/Study ${wardrobeSqft} sq.ft @ ₹${activeWardrobeRate}/sq.ft + Kitchen ${kitchenSqft} sq.ft (${activeKitchenOption.label} @ ₹${kitchenRate}/sq.ft). Estimated total: ₹${estimateTotal.toLocaleString('en-IN')}.`;
 
   return (
-    <section id="pricing" className="section-padding bg-background">
+    <section id="pricing" className="section-padding bg-luxury-ivory relative overflow-hidden">
       <div className="container-max">
         <div className="text-center mb-12">
           <p className="text-gold font-medium mb-2">Transparent Factory Pricing</p>

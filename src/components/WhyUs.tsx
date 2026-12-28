@@ -37,7 +37,7 @@ export function WhyUs({ services, onSelectServiceCategory, onOpenQuote }: WhyUsP
   };
 
   return (
-    <section id="why-us" className="section-padding bg-background">
+    <section id="why-us" className="section-padding bg-luxury-ivory relative overflow-hidden">
       <div className="container-max">
         <div className="text-center mb-12">
           <p className="text-gold font-medium mb-2">Why Choose Us</p>
@@ -61,7 +61,7 @@ export function WhyUs({ services, onSelectServiceCategory, onOpenQuote }: WhyUsP
                 key={service.id}
                 type="button"
                 onClick={() => handleCardClick(service.service_name)}
-                className="group card-elevated p-8 text-center hover:bg-primary transition-colors duration-300 cursor-pointer flex flex-col items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group relative overflow-hidden card-elevated p-8 text-center hover:bg-primary transition-all duration-300 cursor-pointer flex flex-col items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:-translate-y-1 hover:shadow-elevated"
               >
                 <div className="flex flex-col items-center">
                   <div className="inline-flex p-4 rounded-full bg-gold/10 group-hover:bg-primary-foreground/10 mb-6 transition-colors duration-300">
