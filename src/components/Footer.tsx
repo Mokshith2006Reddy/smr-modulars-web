@@ -3,7 +3,7 @@ import { buildWhatsAppUrl } from '../lib/supabase';
 
 export function Footer() {
   return (
-    <footer className="bg-wood-dark text-cream py-12 px-4 sm:px-8">
+    <footer className="bg-[#06080C]/75 backdrop-blur-md border-t border-white/10 text-cream py-12 px-4 sm:px-8">
       <div className="container-max">
         <div className="grid md:grid-cols-3 gap-8 mb-8">
           <div>

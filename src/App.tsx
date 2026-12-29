@@ -141,7 +141,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-obsidian text-foreground relative">
       <Header
         onOpenQuote={(defaultInterest) =>
           setQuoteModalState({ open: true, project: null, defaultInterest })
@@ -155,31 +155,35 @@ export function App() {
             setQuoteModalState({ open: true, project: null, defaultInterest })
           }
         />
-        <About />
-        <WhyUs
-          services={services}
-          onSelectServiceCategory={(category) => setSelectedCategory(category)}
-          onOpenQuote={(serviceName) =>
-            setQuoteModalState({ open: true, project: null, defaultInterest: serviceName })
-          }
-        />
-        <PricingPackages
-          onRequestQuote={(packageLabel) =>
-            setQuoteModalState({ open: true, project: null, defaultInterest: packageLabel })
-          }
-        />
-        <Projects
-          projects={projects}
-          loading={loadingProjects}
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-          onOpenProject={openProjectGallery}
-          onOpenAdvisor={() => setAdvisorOpen(true)}
-        />
-        <Contact />
+        <div className="relative z-10">
+          <About />
+          <WhyUs
+            services={services}
+            onSelectServiceCategory={(category) => setSelectedCategory(category)}
+            onOpenQuote={(serviceName) =>
+              setQuoteModalState({ open: true, project: null, defaultInterest: serviceName })
+            }
+          />
+          <PricingPackages
+            onRequestQuote={(packageLabel) =>
+              setQuoteModalState({ open: true, project: null, defaultInterest: packageLabel })
+            }
+          />
+          <Projects
+            projects={projects}
+            loading={loadingProjects}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            onOpenProject={openProjectGallery}
+            onOpenAdvisor={() => setAdvisorOpen(true)}
+          />
+          <Contact />
+        </div>
       </main>
 
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
       <FloatingWhatsApp />
 
       <ProjectGalleryModal

@@ -281,8 +281,11 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hotspotRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const hoverCardRef = useRef<HTMLDivElement>(null);
+  const gridBgRef = useRef<HTMLDivElement>(null);
+  const scrollOrbRef = useRef<HTMLDivElement>(null);
 
   const [mode, setMode] = useState<StudioMode>('explorer');
+  const [scrolledPastHero, setScrolledPastHero] = useState<boolean>(false);
   const [activeZoneIndex, setActiveZoneIndex] = useState<number | null>(null);
   const [hoveredZoneIndex, setHoveredZoneIndex] = useState<number | null>(null);
   const [activeLayoutIndex, setActiveLayoutIndex] = useState<number>(0);
@@ -352,8 +355,8 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       return;
     }
 
-    const w = container.clientWidth || window.innerWidth;
-    const h = container.clientHeight || window.innerHeight;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x06080c);
@@ -724,12 +727,24 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     let prevPointer = { x: 0, y: 0 };
 
     const handleResize = () => {
-      if (!container) return;
-      const nw = container.clientWidth || window.innerWidth;
-      const nh = container.clientHeight || window.innerHeight;
+      const nw = window.innerWidth;
+      const nh = window.innerHeight;
       camera.aspect = nw / nh;
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
+    };
+
+    const handleScroll = () => {
+      const sy = window.scrollY;
+      const hh = container.clientHeight || window.innerHeight;
+      const past = sy > hh * 0.42;
+      setScrolledPastHero((prev) => (prev !== past ? past : prev));
+      if (gridBgRef.current) {
+        gridBgRef.current.style.backgroundPositionY = `${-sy * 0.42}px`;
+      }
+      if (scrollOrbRef.current) {
+        scrollOrbRef.current.style.transform = `translate3d(0, ${-sy * 0.22}px, 0)`;
+      }
     };
 
     const onMouseMove = (e: MouseEvent) => {
@@ -774,94 +789,142 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     };
 
     window.addEventListener('resize', handleResize);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('mousemove', onMouseMove);
     canvas.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mouseup', onMouseUp);
     canvas.addEventListener('touchstart', onTouchStart, { passive: true });
     canvas.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('touchend', onMouseUp);
+    handleScroll();
 
     const clock = new THREE.Clock();
     let rafId = 0;
+    const scrollDesiredPos = new THREE.Vector3();
+    const scrollDesiredLookAt = new THREE.Vector3();
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
       const st = stateRef.current;
+      const sy = window.scrollY;
+      const hh = container.clientHeight || window.innerHeight;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const scrollRatio = Math.min(1, Math.max(0, sy / maxScroll));
+      const inScrollBackdrop = sy > hh * 0.42;
 
-      if (st.mode === 'explorer') {
-        const px = st.activeZoneIndex === null ? mouseNDC.x * 0.65 : 0;
-        const py = st.activeZoneIndex === null ? mouseNDC.y * 0.35 : 0;
-        const desiredPos = lightsRef.current.targetCamPos.clone().add(new THREE.Vector3(px, py, 0));
-        camera.position.lerp(desiredPos, 0.055);
-        currentLookAt.lerp(lightsRef.current.targetLookAt, 0.06);
+      if (inScrollBackdrop) {
+        explorerGroup.visible = true;
+        tourGroup.visible = false;
+        layersGroup.visible = false;
+
+        const camX = Math.sin(scrollRatio * Math.PI * 1.45) * 4.4 + mouseNDC.x * 0.35;
+        const camY = 4.4 - scrollRatio * 2.0 + mouseNDC.y * 0.2;
+        const camZ = 10.6 - Math.sin(scrollRatio * Math.PI) * 2.8;
+        scrollDesiredPos.set(camX, camY, camZ);
+        scrollDesiredLookAt.set(-1.4 + scrollRatio * 3.0, 1.3 - scrollRatio * 0.45, -0.45);
+
+        camera.position.lerp(scrollDesiredPos, 0.06);
+        currentLookAt.lerp(scrollDesiredLookAt, 0.06);
         camera.lookAt(currentLookAt);
 
-        const focusIdx = st.activeZoneIndex !== null ? st.activeZoneIndex : st.hoveredZoneIndex;
+        const targetRotY = Math.sin(scrollRatio * Math.PI) * 0.14;
+        explorerGroup.rotation.y += (targetRotY - explorerGroup.rotation.y) * 0.06;
+
+        const activeScrollZone = scrollRatio < 0.36 ? 0 : scrollRatio < 0.72 ? 1 : 2;
         zoneSpotlights.forEach((spot, i) => {
-          const targetInt = focusIdx === i ? 2.5 : focusIdx === null ? 1.15 : 0.45;
-          spot.intensity += (targetInt - spot.intensity) * 0.08;
+          const targetInt = activeScrollZone === i ? 2.4 : 0.75;
+          spot.intensity += (targetInt - spot.intensity) * 0.07;
         });
         zoneHighlightFrames.forEach((frame, i) => {
           const mat = frame.material as THREE.LineBasicMaterial;
-          const targetOp = focusIdx === i ? 0.85 : 0;
-          mat.opacity += (targetOp - mat.opacity) * 0.1;
+          const targetOp = activeScrollZone === i ? 0.55 : 0;
+          mat.opacity += (targetOp - mat.opacity) * 0.08;
         });
-        dustParticles.rotation.y = t * 0.03;
 
-        if (st.hoveredZoneIndex !== null && st.activeZoneIndex === null && hoverCardRef.current) {
-          const z = ZONES_DATA[st.hoveredZoneIndex];
-          const p = new THREE.Vector3(...z.worldPos).project(camera);
-          const cw = container.clientWidth || window.innerWidth;
-          const ch = container.clientHeight || window.innerHeight;
-          const x = Math.min(Math.max(415, (p.x * 0.5 + 0.5) * cw - 120), cw - 280);
-          const y = Math.min(Math.max(120, (-p.y * 0.5 + 0.5) * ch - 70), ch - 190);
-          hoverCardRef.current.style.left = `${x}px`;
-          hoverCardRef.current.style.top = `${y}px`;
-        }
-      } else if (st.mode === 'tour') {
-        lightsRef.current.tourLon += (lightsRef.current.targetTourLon - lightsRef.current.tourLon) * 0.08;
-        lightsRef.current.tourLat += (lightsRef.current.targetTourLat - lightsRef.current.tourLat) * 0.08;
-        const phi = THREE.MathUtils.degToRad(90 - lightsRef.current.tourLat);
-        const theta = THREE.MathUtils.degToRad(lightsRef.current.tourLon - 90);
-        const lookTarget = new THREE.Vector3(
-          Math.sin(phi) * Math.cos(theta),
-          Math.cos(phi),
-          Math.sin(phi) * Math.sin(theta)
-        ).add(camera.position);
-        camera.lookAt(lookTarget);
+        dustParticles.rotation.y = t * 0.03 + scrollRatio * 1.2;
+        dustParticles.position.y = -(sy * 0.002) % 2.4;
+      } else {
+        explorerGroup.visible = st.mode === 'explorer';
+        tourGroup.visible = st.mode === 'tour';
+        layersGroup.visible = st.mode === 'layers';
+        explorerGroup.rotation.y += (0 - explorerGroup.rotation.y) * 0.08;
+        dustParticles.position.y += (0 - dustParticles.position.y) * 0.08;
 
-        const cw = container.clientWidth || window.innerWidth;
-        const ch = container.clientHeight || window.innerHeight;
-        const camDir = new THREE.Vector3();
-        camera.getWorldDirection(camDir);
-        TOUR_ROOMS[st.tourRoom].hotspots.forEach((hs, idx) => {
-          const el = hotspotRefs.current[idx];
-          if (!el) return;
-          const posV = new THREE.Vector3(...hs.pos);
-          const dot = camDir.dot(posV.clone().sub(camera.position).normalize());
-          if (dot <= 0.15) {
-            el.style.display = 'none';
-            return;
+        if (st.mode === 'explorer') {
+          const px = st.activeZoneIndex === null ? mouseNDC.x * 0.65 : 0;
+          const py = (st.activeZoneIndex === null ? mouseNDC.y * 0.35 : 0) - sy * 0.0035;
+          const desiredPos = lightsRef.current.targetCamPos.clone().add(new THREE.Vector3(px, py, 0));
+          camera.position.lerp(desiredPos, 0.055);
+          currentLookAt.lerp(lightsRef.current.targetLookAt, 0.06);
+          camera.lookAt(currentLookAt);
+
+          const focusIdx = st.activeZoneIndex !== null ? st.activeZoneIndex : st.hoveredZoneIndex;
+          zoneSpotlights.forEach((spot, i) => {
+            const targetInt = focusIdx === i ? 2.5 : focusIdx === null ? 1.15 : 0.45;
+            spot.intensity += (targetInt - spot.intensity) * 0.08;
+          });
+          zoneHighlightFrames.forEach((frame, i) => {
+            const mat = frame.material as THREE.LineBasicMaterial;
+            const targetOp = focusIdx === i ? 0.85 : 0;
+            mat.opacity += (targetOp - mat.opacity) * 0.1;
+          });
+          dustParticles.rotation.y = t * 0.03;
+
+          if (st.hoveredZoneIndex !== null && st.activeZoneIndex === null && hoverCardRef.current) {
+            const z = ZONES_DATA[st.hoveredZoneIndex];
+            const p = new THREE.Vector3(...z.worldPos).project(camera);
+            const cw = window.innerWidth;
+            const ch = window.innerHeight;
+            const x = Math.min(Math.max(415, (p.x * 0.5 + 0.5) * cw - 120), cw - 280);
+            const y = Math.min(Math.max(120, (-p.y * 0.5 + 0.5) * ch - 70), ch - 190);
+            hoverCardRef.current.style.left = `${x}px`;
+            hoverCardRef.current.style.top = `${y}px`;
           }
-          const proj = posV.project(camera);
-          el.style.display = 'flex';
-          el.style.left = `${(proj.x * 0.5 + 0.5) * cw}px`;
-          el.style.top = `${(-proj.y * 0.5 + 0.5) * ch}px`;
-        });
-      } else if (st.mode === 'layers') {
-        camera.position.lerp(lightsRef.current.targetCamPos, 0.06);
-        currentLookAt.lerp(lightsRef.current.targetLookAt, 0.06);
-        camera.lookAt(currentLookAt);
-        layersGroup.rotation.y = t * 0.25 + mouseNDC.x * 0.25;
-        layersGroup.rotation.x = 0.18 + mouseNDC.y * 0.08;
-        layerMeshes.forEach((m, i) => {
-          const targetY = m.userData.baseY * (0.25 + st.explodeFactor * 1.15);
-          m.position.y += (targetY - m.position.y) * 0.1;
-          const targetScale = i === st.selectedLayerIdx ? 1.05 : 1.0;
-          m.scale.x += (targetScale - m.scale.x) * 0.1;
-          m.scale.z += (targetScale - m.scale.z) * 0.1;
-        });
+        } else if (st.mode === 'tour') {
+          lightsRef.current.tourLon += (lightsRef.current.targetTourLon - lightsRef.current.tourLon) * 0.08;
+          lightsRef.current.tourLat += (lightsRef.current.targetTourLat - lightsRef.current.tourLat) * 0.08;
+          const phi = THREE.MathUtils.degToRad(90 - lightsRef.current.tourLat);
+          const theta = THREE.MathUtils.degToRad(lightsRef.current.tourLon - 90);
+          const lookTarget = new THREE.Vector3(
+            Math.sin(phi) * Math.cos(theta),
+            Math.cos(phi),
+            Math.sin(phi) * Math.sin(theta)
+          ).add(camera.position);
+          camera.lookAt(lookTarget);
+
+          const cw = window.innerWidth;
+          const ch = window.innerHeight;
+          const camDir = new THREE.Vector3();
+          camera.getWorldDirection(camDir);
+          TOUR_ROOMS[st.tourRoom].hotspots.forEach((hs, idx) => {
+            const el = hotspotRefs.current[idx];
+            if (!el) return;
+            const posV = new THREE.Vector3(...hs.pos);
+            const dot = camDir.dot(posV.clone().sub(camera.position).normalize());
+            if (dot <= 0.15) {
+              el.style.display = 'none';
+              return;
+            }
+            const proj = posV.project(camera);
+            el.style.display = 'flex';
+            el.style.left = `${(proj.x * 0.5 + 0.5) * cw}px`;
+            el.style.top = `${(-proj.y * 0.5 + 0.5) * ch}px`;
+          });
+        } else if (st.mode === 'layers') {
+          camera.position.lerp(lightsRef.current.targetCamPos, 0.06);
+          currentLookAt.lerp(lightsRef.current.targetLookAt, 0.06);
+          camera.lookAt(currentLookAt);
+          layersGroup.rotation.y = t * 0.25 + mouseNDC.x * 0.25;
+          layersGroup.rotation.x = 0.18 + mouseNDC.y * 0.08;
+          layerMeshes.forEach((m, i) => {
+            const targetY = m.userData.baseY * (0.25 + st.explodeFactor * 1.15);
+            m.position.y += (targetY - m.position.y) * 0.1;
+            const targetScale = i === st.selectedLayerIdx ? 1.05 : 1.0;
+            m.scale.x += (targetScale - m.scale.x) * 0.1;
+            m.scale.z += (targetScale - m.scale.z) * 0.1;
+          });
+        }
       }
 
       renderer.render(scene, camera);
@@ -872,6 +935,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('mousemove', onMouseMove);
       canvas.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mouseup', onMouseUp);
@@ -973,26 +1037,47 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     <section
       id="home"
       ref={containerRef}
-      className="relative h-[100dvh] min-h-[700px] w-full overflow-hidden bg-obsidian select-none"
+      className="relative h-[100dvh] min-h-[700px] w-full overflow-x-clip bg-transparent select-none"
     >
-      {/* Fullscreen Three.js WebGL Canvas */}
+      {/* Full-Page Fixed Scroll-Linked Three.js WebGL Canvas */}
       <canvas
         ref={canvasRef}
         id="webgl-canvas"
-        className="absolute inset-0 w-full h-full block z-0 cursor-grab active:cursor-grabbing"
+        className={`fixed inset-0 w-full h-full block z-0 ${
+          scrolledPastHero ? 'pointer-events-none' : 'cursor-grab active:cursor-grabbing'
+        }`}
       />
       {!webglReady && (
         <img
           src="/images/smr/hero-interior.jpg"
           alt="SMR Modulars Luxury Interior"
-          className="absolute inset-0 w-full h-full object-cover opacity-50 z-0"
+          className="fixed inset-0 w-full h-full object-cover opacity-50 z-0 pointer-events-none"
         />
       )}
 
+      {/* Fixed Scroll-Linked Architectural Blueprint Grid & Depth Wash */}
+      <div
+        ref={gridBgRef}
+        className="fixed inset-0 pointer-events-none z-[1] opacity-60"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(212,168,83,0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(212,168,83,0.055) 1px, transparent 1px)',
+          backgroundSize: '88px 88px',
+        }}
+      />
+      <div
+        ref={scrollOrbRef}
+        className="fixed -top-[20vh] inset-x-0 h-[180vh] pointer-events-none z-[1]"
+        style={{
+          background:
+            'radial-gradient(circle at 75% 22%, rgba(212,168,83,0.12) 0%, transparent 36%), radial-gradient(circle at 22% 58%, rgba(16,185,129,0.09) 0%, transparent 38%), radial-gradient(circle at 72% 85%, rgba(212,168,83,0.1) 0%, transparent 40%)',
+        }}
+      />
+
       {/* Radial Depth Vignette */}
       <div
-        className="absolute inset-0 pointer-events-none z-[1]"
-        style={{ background: 'radial-gradient(circle at 60% 45%, transparent 35%, rgba(6,8,12,0.78) 100%)' }}
+        className="fixed inset-0 pointer-events-none z-[1]"
+        style={{ background: 'radial-gradient(circle at 60% 45%, transparent 35%, rgba(6,8,12,0.72) 100%)' }}
       />
 
       {/* Floating Mode Navigation Pills (Top-Center below main header) */}

@@ -68,32 +68,36 @@ export function Contact() {
         <div className="grid lg:grid-cols-2 gap-12 items-start">
           <div>
             <p className="text-gold font-medium mb-2">Get In Touch</p>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary-foreground mb-6">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6">
               Let&apos;s Create Something Beautiful Together
             </h2>
-            <p className="text-primary-foreground/80 leading-relaxed mb-8">
+            <p className="text-foreground/80 leading-relaxed mb-8">
               Ready to transform your space? Contact us today for a free consultation. Our team is
               here to help bring your vision to life.
             </p>
 
             <div className="space-y-6">
               <a href="tel:7720076066" className="flex items-center gap-4 group">
-                <div className="p-3 rounded-lg bg-primary-foreground/10 group-hover:bg-gold/20 transition-colors duration-300">
+                <div className="p-3 rounded-lg bg-white/10 border border-white/10 group-hover:bg-gold/20 group-hover:border-gold/40 transition-colors duration-300">
                   <Phone className="w-5 h-5 text-gold" />
                 </div>
                 <div>
-                  <p className="text-primary-foreground/60 text-sm">Phone</p>
-                  <p className="text-primary-foreground font-medium">7720076066</p>
+                  <p className="text-muted-foreground text-sm">Phone</p>
+                  <p className="text-white font-medium group-hover:text-gold transition-colors">
+                    7720076066
+                  </p>
                 </div>
               </a>
 
               <a href="mailto:infosmrinteriors@gmail.com" className="flex items-center gap-4 group">
-                <div className="p-3 rounded-lg bg-primary-foreground/10 group-hover:bg-gold/20 transition-colors duration-300">
+                <div className="p-3 rounded-lg bg-white/10 border border-white/10 group-hover:bg-gold/20 group-hover:border-gold/40 transition-colors duration-300">
                   <Mail className="w-5 h-5 text-gold" />
                 </div>
                 <div>
-                  <p className="text-primary-foreground/60 text-sm">Email</p>
-                  <p className="text-primary-foreground font-medium">infosmrinteriors@gmail.com</p>
+                  <p className="text-muted-foreground text-sm">Email</p>
+                  <p className="text-white font-medium group-hover:text-gold transition-colors">
+                    infosmrinteriors@gmail.com
+                  </p>
                 </div>
               </a>
 
@@ -105,22 +109,24 @@ export function Contact() {
                 rel="noopener noreferrer"
                 className="flex items-center gap-4 group"
               >
-                <div className="p-3 rounded-lg bg-emerald-500/20 group-hover:bg-emerald-500/30 transition-colors duration-300">
+                <div className="p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/30 group-hover:bg-emerald-500/30 transition-colors duration-300">
                   <MessageCircle className="w-5 h-5 text-emerald-300" />
                 </div>
                 <div>
-                  <p className="text-primary-foreground/60 text-sm">WhatsApp Consultation</p>
-                  <p className="text-primary-foreground font-medium">Chat with our design team →</p>
+                  <p className="text-muted-foreground text-sm">WhatsApp Consultation</p>
+                  <p className="text-white font-medium group-hover:text-emerald-300 transition-colors">
+                    Chat with our design team →
+                  </p>
                 </div>
               </a>
 
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-lg bg-primary-foreground/10">
+                <div className="p-3 rounded-lg bg-white/10 border border-white/10">
                   <MapPin className="w-5 h-5 text-gold" />
                 </div>
                 <div>
-                  <p className="text-primary-foreground/60 text-sm">Service Area</p>
-                  <p className="text-primary-foreground font-medium">
+                  <p className="text-muted-foreground text-sm">Service Area</p>
+                  <p className="text-white font-medium">
                     Own Mysore Plywood Unit · Pan-India Delivery
                   </p>
                 </div>
