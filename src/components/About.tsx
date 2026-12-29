@@ -46,10 +46,10 @@ const MARQUEE_ITEMS = [
 
 export function About() {
   return (
-    <section id="about" className="bg-obsidian-elevated relative overflow-hidden border-t border-white/10">
+    <section id="about" className="bg-obsidian-elevated relative overflow-hidden border-t border-gold/20">
       {/* Luxury Trust Ticker Ribbon */}
-      <div className="border-b border-gold/20 bg-black/45 backdrop-blur-md py-3 overflow-hidden select-none">
-        <div className="animate-marquee items-center gap-8 text-xs font-mono uppercase tracking-[0.2em] text-gold/90">
+      <div className="border-b border-gold/25 bg-[#FAF7F0]/85 backdrop-blur-md py-3 overflow-hidden select-none">
+        <div className="animate-marquee items-center gap-8 text-xs font-mono uppercase tracking-[0.2em] text-[#8C6115]">
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((text, idx) => (
             <span key={idx} className="inline-flex items-center gap-8 whitespace-nowrap">
               <span>{text}</span>
@@ -66,7 +66,7 @@ export function About() {
               <p className="font-mono text-xs uppercase tracking-[0.22em] text-gold mb-2">
                 Craftsmanship &amp; Factory Heritage
               </p>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6">
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#1C1917] mb-6">
                 Transforming Spaces with{' '}
                 <span className="text-gradient-gold italic">Passion &amp; Precision</span>
               </h2>
@@ -126,7 +126,7 @@ export function About() {
                       <Icon className="w-6 h-6 text-gold" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-serif font-semibold text-white mb-1">
+                      <h3 className="text-lg font-serif font-semibold text-[#1C1917] mb-1">
                         {pillar.title}
                       </h3>
                       <p className="text-muted-foreground text-sm leading-relaxed">

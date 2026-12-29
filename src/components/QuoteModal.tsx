@@ -91,18 +91,18 @@ export function QuoteModal({ open, project, defaultInterest, onClose }: QuoteMod
       role="dialog"
       aria-modal="true"
       aria-label="Request a Free Quote"
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-stone-900/45 backdrop-blur-sm flex items-center justify-center p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="glass-panel rounded-2xl border border-gold/25 shadow-elevated w-full max-w-lg overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 bg-white/[0.04] border-b border-white/10">
+      <div className="glass-panel rounded-2xl border border-gold/30 shadow-elevated w-full max-w-lg overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#FAF7F0]/90 border-b border-gold/20">
           <div>
             <p className="text-xs uppercase tracking-wider text-gold font-semibold">
               Free Consultation &amp; Factory Quote
             </p>
-            <h3 className="text-xl font-serif font-bold text-white">
+            <h3 className="text-xl font-serif font-bold text-[#1C1917]">
               {project ? `Quote: ${project.project_name}` : 'Get Your Custom Quote'}
             </h3>
           </div>
@@ -110,7 +110,7 @@ export function QuoteModal({ open, project, defaultInterest, onClose }: QuoteMod
             type="button"
             onClick={onClose}
             aria-label="Close quote modal"
-            className="p-1.5 rounded-full text-foreground/80 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded-full text-foreground/80 hover:bg-gold/15 hover:text-[#1C1917] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

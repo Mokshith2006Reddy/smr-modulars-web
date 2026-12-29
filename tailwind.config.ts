@@ -11,8 +11,9 @@ export default {
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       colors: {
-        obsidian: '#06080C',
-        emeraldGlow: '#10B981',
+        obsidian: '#FAF7F0',
+        ivoryLuxe: '#FAF7F0',
+        emeraldGlow: '#059669',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

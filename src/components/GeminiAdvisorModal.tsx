@@ -146,17 +146,17 @@ Client input:
       role="dialog"
       aria-modal="true"
       aria-label="SMR Modulars AI Design Planner"
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-stone-900/45 backdrop-blur-sm flex items-center justify-center p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="glass-panel rounded-2xl border border-white/15 shadow-elevated w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 bg-white/[0.04] border-b border-white/10 text-foreground">
+      <div className="glass-panel rounded-2xl border border-gold/30 shadow-elevated w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#FAF7F0]/90 border-b border-gold/20 text-foreground">
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-5 h-5 text-gold" />
             <div>
-              <h3 className="text-lg font-serif font-bold text-white">
+              <h3 className="text-lg font-serif font-bold text-[#1C1917]">
                 SMR AI Interior Design Planner
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -168,7 +168,7 @@ Client input:
             type="button"
             onClick={onClose}
             aria-label="Close AI Design Planner"
-            className="p-1.5 rounded-full hover:bg-white/15 cursor-pointer"
+            className="p-1.5 rounded-full hover:bg-gold/15 text-[#1C1917] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

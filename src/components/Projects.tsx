@@ -45,7 +45,7 @@ export function Projects({
   }, [projects, selectedCategory]);
 
   return (
-    <section id="projects" className="section-padding bg-obsidian-elevated relative overflow-hidden border-t border-white/10">
+    <section id="projects" className="section-padding bg-obsidian-elevated relative overflow-hidden border-t border-gold/20">
       <div className="container-max">
         <div className="text-center mb-10">
           <p className="text-gold font-medium mb-2">Our Portfolio</p>
@@ -88,7 +88,7 @@ export function Projects({
                 <span>{category}</span>
                 <span
                   className={`ml-1.5 text-xs ${
-                    active ? 'text-obsidian/80 font-bold' : 'text-muted-foreground'
+                    active ? 'text-white/85 font-semibold' : 'text-muted-foreground'
                   }`}
                 >
                   ({count})
@@ -136,43 +136,43 @@ export function Projects({
                         loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-wood-dark/80 via-wood-dark/10 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#1C1917]/85 via-[#1C1917]/15 to-transparent opacity-85 group-hover:opacity-95 transition-opacity" />
 
                       <div className="absolute top-3 left-3 flex items-center gap-2">
-                        <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-wood-dark/85 text-gold-light backdrop-blur-sm border border-gold/30">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#1C1917]/85 text-[#F0D08A] backdrop-blur-sm border border-gold/40">
                           {project.category}
                         </span>
                         {project.is_featured && (
-                          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-gold text-accent-foreground">
+                          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-gold text-white">
                             Featured
                           </span>
                         )}
                       </div>
 
-                      <div className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-black/75 text-white backdrop-blur-md border border-white/15 shadow-sm">
+                      <div className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-white/90 text-[#1C1917] backdrop-blur-md border border-gold/30 shadow-sm">
                         <Images className="w-3.5 h-3.5 text-gold" />
                         <span>{photoCount} Photos</span>
                       </div>
 
-                      <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2 text-cream">
+                      <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2 text-white">
                         <div>
-                          <h3 className="text-lg font-serif font-semibold leading-snug group-hover:text-gold-light transition-colors">
+                          <h3 className="text-lg font-serif font-semibold leading-snug group-hover:text-[#F0D08A] transition-colors">
                             {project.project_name}
                           </h3>
                           {project.location && (
-                            <p className="inline-flex items-center gap-1 text-xs text-cream/80 mt-0.5">
-                              <MapPin className="w-3 h-3 text-gold" />
+                            <p className="inline-flex items-center gap-1 text-xs text-white/85 mt-0.5">
+                              <MapPin className="w-3 h-3 text-[#F0D08A]" />
                               <span>{project.location}</span>
                             </p>
                           )}
                         </div>
-                        <span className="shrink-0 text-xs font-semibold uppercase tracking-wide px-2.5 py-1 rounded bg-cream/15 backdrop-blur-sm border border-cream/25 group-hover:bg-gold group-hover:text-accent-foreground group-hover:border-gold transition-colors">
+                        <span className="shrink-0 text-xs font-semibold uppercase tracking-wide px-2.5 py-1 rounded bg-white/20 text-white backdrop-blur-sm border border-white/30 group-hover:bg-gold group-hover:border-gold transition-colors">
                           View Gallery
                         </span>
                       </div>
                     </div>
 
-                    <div className="p-4 border-t border-white/10 bg-black/25">
+                    <div className="p-4 border-t border-gold/15 bg-white/55">
                       <p className="text-sm text-muted-foreground line-clamp-2">
                         {project.description}
                       </p>

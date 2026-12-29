@@ -376,27 +376,27 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
 
-    const marbleTex = createMarbleTexture('#1a202c', '#3b4459');
-    const whiteMarbleTex = createMarbleTexture('#F2EFE9', '#C0B8A8');
-    const darkFloorTex = createMarbleTexture('#1a202b', '#2e3648');
+    const marbleTex = createMarbleTexture('#F2ECE1', '#D6CCB8');
+    const whiteMarbleTex = createMarbleTexture('#FFFFFF', '#E2DDD2');
+    const darkFloorTex = createMarbleTexture('#EBE3D5', '#CFC5B2');
     const woodTex = createWoodPlyTexture();
 
-    const matteDarkMat = new THREE.MeshStandardMaterial({ color: 0x262e3d, roughness: 0.45, metalness: 0.35 });
+    const matteDarkMat = new THREE.MeshStandardMaterial({ color: 0x5c4332, roughness: 0.48, metalness: 0.15 });
     const goldMat = new THREE.MeshStandardMaterial({
-      color: 0xe2b764,
-      emissive: 0x2a1c06,
-      roughness: 0.22,
-      metalness: 0.85,
+      color: 0xc9973e,
+      emissive: 0x362408,
+      roughness: 0.24,
+      metalness: 0.8,
     });
-    const ledMat = new THREE.MeshBasicMaterial({ color: 0xffd27d });
-    const marbleTopMat = new THREE.MeshStandardMaterial({ map: whiteMarbleTex, roughness: 0.2, metalness: 0.1 });
-    const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.55 });
+    const ledMat = new THREE.MeshBasicMaterial({ color: 0xffe4a0 });
+    const marbleTopMat = new THREE.MeshStandardMaterial({ map: whiteMarbleTex, roughness: 0.2, metalness: 0.08 });
+    const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.5 });
     const bronzeGlassMat = new THREE.MeshPhysicalMaterial({
-      color: 0x4a3728,
+      color: 0x8f6b47,
       transparent: true,
-      opacity: 0.48,
-      roughness: 0.15,
-      metalness: 0.3,
+      opacity: 0.42,
+      roughness: 0.14,
+      metalness: 0.25,
     });
 
     // --- 1. Explorer Scene ---
@@ -404,31 +404,32 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     scene.add(explorerGroup);
     lightsRef.current.explorerGroup = explorerGroup;
 
-    explorerGroup.add(new THREE.AmbientLight(0xdbeafe, 1.05));
-    const dirLight = new THREE.DirectionalLight(0xffe8c2, 1.55);
+    explorerGroup.add(new THREE.AmbientLight(0xfff8ed, 1.45));
+    explorerGroup.add(new THREE.HemisphereLight(0xffffff, 0xe8dcc8, 0.85));
+    const dirLight = new THREE.DirectionalLight(0xfff3d6, 1.65);
     dirLight.position.set(8, 12, 8);
     explorerGroup.add(dirLight);
-    const fillLight = new THREE.PointLight(0xd4a853, 1.4, 26);
+    const fillLight = new THREE.PointLight(0xd4a853, 1.35, 28);
     fillLight.position.set(1.5, 4.2, 4.8);
     explorerGroup.add(fillLight);
 
     const plinth = new THREE.Mesh(
       new THREE.BoxGeometry(13.2, 0.35, 5.2),
-      new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.25, metalness: 0.3 })
+      new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.25, metalness: 0.15 })
     );
     plinth.position.set(0, -0.18, 0);
     explorerGroup.add(plinth);
 
     const plinthEdge = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(13.24, 0.37, 5.24)),
-      new THREE.LineBasicMaterial({ color: 0xd4a853, transparent: true, opacity: 0.45 })
+      new THREE.LineBasicMaterial({ color: 0xb8862d, transparent: true, opacity: 0.65 })
     );
     plinthEdge.position.copy(plinth.position);
     explorerGroup.add(plinthEdge);
 
     const backWall = new THREE.Mesh(
       new THREE.BoxGeometry(13.0, 3.2, 0.18),
-      new THREE.MeshStandardMaterial({ color: 0x0e121a, roughness: 0.75, metalness: 0.15 })
+      new THREE.MeshStandardMaterial({ color: 0xeae3d5, roughness: 0.75, metalness: 0.05 })
     );
     backWall.position.set(0, 1.6, -2.35);
     explorerGroup.add(backWall);
@@ -436,7 +437,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     [-1.95, 2.05].forEach((x) => {
       const div = new THREE.Mesh(
         new THREE.BoxGeometry(0.12, 3.0, 4.4),
-        new THREE.MeshStandardMaterial({ color: 0x131822, roughness: 0.6, metalness: 0.2 })
+        new THREE.MeshStandardMaterial({ color: 0xdfd5c3, roughness: 0.65, metalness: 0.08 })
       );
       div.position.set(x, 1.5, -0.1);
       explorerGroup.add(div);
@@ -580,8 +581,8 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     tourGroup.add(tourWarm);
     lightsRef.current.tourWarm = tourWarm;
 
-    const floorMat = new THREE.MeshStandardMaterial({ map: darkFloorTex, roughness: 0.28, metalness: 0.2 });
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x11151e, roughness: 0.8 });
+    const floorMat = new THREE.MeshStandardMaterial({ map: darkFloorTex, roughness: 0.28, metalness: 0.1 });
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xf3ede2, roughness: 0.8 });
 
     function createRoomShell() {
       const g = new THREE.Group();
@@ -605,7 +606,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       g.add(right);
       const windowGlow = new THREE.Mesh(
         new THREE.PlaneGeometry(9.2, 3.2),
-        new THREE.MeshBasicMaterial({ color: 0x1e293b })
+        new THREE.MeshBasicMaterial({ color: 0xfff8eb })
       );
       windowGlow.rotation.y = Math.PI;
       windowGlow.position.set(0, 1.8, 4.5);
@@ -1055,7 +1056,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       className="relative h-[100dvh] min-h-[700px] w-full overflow-x-clip bg-transparent select-none"
     >
       {/* Layer 0: Full-Bleed Continuous Scroll-Linked Luxury Interior Background */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-obsidian">
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#FAF7F0]">
         <div
           ref={panoramaStripRef}
           className="w-full will-change-transform origin-center"
@@ -1072,15 +1073,15 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
                 src={src}
                 alt=""
                 aria-hidden="true"
-                className="w-full h-full object-cover opacity-60 brightness-90 saturate-110"
+                className="w-full h-full object-cover opacity-75 brightness-105 saturate-105"
               />
               <div
                 className="absolute inset-x-0 top-0 h-32"
-                style={{ background: 'linear-gradient(to bottom, rgba(6,8,12,0.85), transparent)' }}
+                style={{ background: 'linear-gradient(to bottom, rgba(250,247,240,0.85), transparent)' }}
               />
               <div
                 className="absolute inset-x-0 bottom-0 h-32"
-                style={{ background: 'linear-gradient(to top, rgba(6,8,12,0.85), transparent)' }}
+                style={{ background: 'linear-gradient(to top, rgba(250,247,240,0.85), transparent)' }}
               />
             </div>
           ))}
@@ -1089,7 +1090,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(95deg, rgba(6,8,12,0.84) 0%, rgba(6,8,12,0.58) 38%, rgba(6,8,12,0.28) 72%, rgba(6,8,12,0.46) 100%)',
+              'linear-gradient(95deg, rgba(250,247,240,0.72) 0%, rgba(250,247,240,0.42) 38%, rgba(250,247,240,0.10) 72%, rgba(250,247,240,0.28) 100%)',
           }}
         />
       </div>
@@ -1106,17 +1107,17 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
         <img
           src="/images/smr/hero-interior.jpg"
           alt="SMR Modulars Luxury Interior"
-          className="fixed inset-0 w-full h-full object-cover opacity-45 z-0 pointer-events-none"
+          className="fixed inset-0 w-full h-full object-cover opacity-70 z-0 pointer-events-none"
         />
       )}
 
       {/* Fixed Scroll-Linked Architectural Blueprint Grid & Depth Wash */}
       <div
         ref={gridBgRef}
-        className="fixed inset-0 pointer-events-none z-[1] opacity-60"
+        className="fixed inset-0 pointer-events-none z-[1] opacity-65"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(212,168,83,0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(212,168,83,0.055) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(184,134,45,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(184,134,45,0.08) 1px, transparent 1px)',
           backgroundSize: '88px 88px',
         }}
       />
@@ -1125,14 +1126,14 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
         className="fixed -top-[20vh] inset-x-0 h-[180vh] pointer-events-none z-[1]"
         style={{
           background:
-            'radial-gradient(circle at 75% 22%, rgba(212,168,83,0.12) 0%, transparent 36%), radial-gradient(circle at 22% 58%, rgba(16,185,129,0.09) 0%, transparent 38%), radial-gradient(circle at 72% 85%, rgba(212,168,83,0.1) 0%, transparent 40%)',
+            'radial-gradient(circle at 75% 22%, rgba(212,168,83,0.18) 0%, transparent 38%), radial-gradient(circle at 22% 58%, rgba(16,185,129,0.1) 0%, transparent 38%), radial-gradient(circle at 72% 85%, rgba(212,168,83,0.16) 0%, transparent 40%)',
         }}
       />
 
       {/* Radial Depth Vignette */}
       <div
         className="fixed inset-0 pointer-events-none z-[1]"
-        style={{ background: 'radial-gradient(circle at 60% 45%, transparent 35%, rgba(6,8,12,0.72) 100%)' }}
+        style={{ background: 'radial-gradient(circle at 60% 45%, transparent 45%, rgba(244,239,229,0.52) 100%)' }}
       />
 
       {/* Floating Mode Navigation Pills (Top-Center below main header) */}
@@ -1141,7 +1142,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
           type="button"
           onClick={() => switchMode('explorer')}
           className={`px-3.5 md:px-4 py-1.5 rounded-full text-xs md:text-[13px] font-medium whitespace-nowrap transition-all cursor-pointer ${
-            mode === 'explorer' ? 'bg-gold text-obsidian shadow-md font-semibold' : 'text-slate-300 hover:text-white'
+            mode === 'explorer' ? 'bg-gold text-white shadow-md font-semibold' : 'text-[#44403C] hover:text-[#1C1917]'
           }`}
         >
           3D Space Explorer
@@ -1150,7 +1151,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
           type="button"
           onClick={() => switchMode('tour')}
           className={`px-3.5 md:px-4 py-1.5 rounded-full text-xs md:text-[13px] font-medium whitespace-nowrap transition-all cursor-pointer ${
-            mode === 'tour' ? 'bg-gold text-obsidian shadow-md font-semibold' : 'text-slate-300 hover:text-white'
+            mode === 'tour' ? 'bg-gold text-white shadow-md font-semibold' : 'text-[#44403C] hover:text-[#1C1917]'
           }`}
         >
           360° Interior Tour
@@ -1159,7 +1160,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
           type="button"
           onClick={() => switchMode('layers')}
           className={`px-3.5 md:px-4 py-1.5 rounded-full text-xs md:text-[13px] font-medium whitespace-nowrap transition-all cursor-pointer ${
-            mode === 'layers' ? 'bg-gold text-obsidian shadow-md font-semibold' : 'text-slate-300 hover:text-white'
+            mode === 'layers' ? 'bg-gold text-white shadow-md font-semibold' : 'text-[#44403C] hover:text-[#1C1917]'
           }`}
         >
           Material Layers
@@ -1174,10 +1175,10 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
               <span className="w-4 h-[1px] bg-gold" />
               Own Mysore Plywood Unit · 15+ Yrs
             </div>
-            <h1 className="font-serif text-2xl md:text-[30px] leading-[1.15] font-semibold text-[#F5F5F7] mb-2">
+            <h1 className="font-serif text-2xl md:text-[30px] leading-[1.15] font-semibold text-[#1C1917] mb-2">
               Crafting Spaces That <span className="text-gradient-gold">Inspire</span>
             </h1>
-            <p className="text-xs md:text-[13px] leading-relaxed text-slate-300/85 mb-4">
+            <p className="text-xs md:text-[13px] leading-relaxed text-[#44403C] mb-4">
               Certified &amp; registered architects with 10-year written plywood assurance. Hover or click any 3D zone to inspect factory pricing, specs &amp; 360° tour.
             </p>
 
@@ -1189,29 +1190,29 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
                   onMouseEnter={() => setHoveredZoneIndex(zone.id)}
                   onMouseLeave={() => setHoveredZoneIndex(null)}
                   onClick={() => openZoneDrawer(zone.id)}
-                  className={`zone-card w-full text-left rounded-2xl p-3 border border-white/10 bg-white/[0.03] flex items-center justify-between gap-3 group cursor-pointer ${
+                  className={`zone-card w-full text-left rounded-2xl p-3 border border-gold/25 bg-white/65 flex items-center justify-between gap-3 group cursor-pointer ${
                     activeZoneIndex === zone.id ? 'active' : ''
                   }`}
                 >
                   <div>
                     <div className="font-mono text-[10px] text-gold tracking-widest uppercase mb-0.5">{zone.code}</div>
-                    <div className="font-serif text-[15px] font-medium text-[#F5F5F7] group-hover:text-gold transition-colors">
+                    <div className="font-serif text-[15px] font-medium text-[#1C1917] group-hover:text-gold transition-colors">
                       {zone.shortTitle}
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">{zone.subtitle}</div>
+                    <div className="text-[11px] text-[#57534E] mt-0.5">{zone.subtitle}</div>
                   </div>
-                  <div className="font-mono text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg shrink-0">
+                  <div className="font-mono text-[11px] font-semibold text-emerald-700 bg-emerald-600/10 border border-emerald-600/25 px-2.5 py-1 rounded-lg shrink-0">
                     {zone.badgePrice}
                   </div>
                 </button>
               ))}
             </div>
 
-            <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+            <div className="mt-4 pt-3 border-t border-gold/20 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={onOpenAdvisor}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-gold hover:text-gold-light cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:text-[#8C6115] cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>AI Design Planner →</span>
@@ -1219,7 +1220,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
               <button
                 type="button"
                 onClick={() => scrollTo('projects')}
-                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
               >
                 <span>18 Completed Projects ↓</span>
               </button>
@@ -1235,25 +1236,25 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="font-mono text-[10px] uppercase tracking-widest text-gold">{hoveredZone?.code}</span>
-              <span className="font-mono text-[10px] text-emerald-400">{hoveredZone?.delivery}</span>
+              <span className="font-mono text-[10px] text-emerald-700 font-semibold">{hoveredZone?.delivery}</span>
             </div>
-            <div className="font-serif text-base font-semibold text-white mb-1">{hoveredZone?.shortTitle}</div>
-            <div className="text-xs text-slate-300 mb-2">{hoveredZone?.finishHighlight}</div>
-            <div className="flex items-center justify-between pt-2 border-t border-white/10 text-[11px] font-mono text-slate-400">
+            <div className="font-serif text-base font-semibold text-[#1C1917] mb-1">{hoveredZone?.shortTitle}</div>
+            <div className="text-xs text-[#44403C] mb-2">{hoveredZone?.finishHighlight}</div>
+            <div className="flex items-center justify-between pt-2 border-t border-gold/20 text-[11px] font-mono text-[#57534E]">
               <span>{hoveredZone?.area}</span>
-              <span className="text-gold">Click to Explore →</span>
+              <span className="text-gold font-semibold">Click to Explore →</span>
             </div>
           </div>
 
           {/* Slide-Up Zone Specification Drawer */}
           {activeZone && activeLayout && (
             <div className="absolute bottom-3 left-3 right-3 md:bottom-5 md:left-6 md:right-6 z-30 glass-panel rounded-3xl p-4 md:p-6 pointer-events-auto max-h-[70vh] overflow-y-auto">
-              <div className="flex items-center justify-between gap-4 pb-3 mb-4 border-b border-white/10">
+              <div className="flex items-center justify-between gap-4 pb-3 mb-4 border-b border-gold/20">
                 <div>
                   <div className="font-mono text-[10px] md:text-xs tracking-[0.22em] text-gold uppercase">
                     {activeZone.code} — {activeZone.title}
                   </div>
-                  <div className="text-xs text-slate-400 mt-0.5">
+                  <div className="text-xs text-[#57534E] mt-0.5">
                     Official SMR Modulars factory pricing &amp; material specifications.
                   </div>
                 </div>
@@ -1261,7 +1262,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
                   type="button"
                   onClick={closeZoneDrawer}
                   aria-label="Close drawer"
-                  className="w-9 h-9 rounded-full border border-white/15 bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer"
+                  className="w-9 h-9 rounded-full border border-gold/25 bg-white/75 hover:bg-gold/15 flex items-center justify-center text-[#1C1917] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1276,29 +1277,29 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
                       onClick={() => setActiveLayoutIndex(i)}
                       className={`w-full text-left rounded-2xl p-3.5 border transition-all flex items-center justify-between gap-3 cursor-pointer ${
                         i === activeLayoutIndex
-                          ? 'border-gold bg-gold/10'
-                          : 'border-white/10 bg-white/[0.03] hover:border-white/25'
+                          ? 'border-gold bg-gold/12'
+                          : 'border-gold/20 bg-white/65 hover:border-gold/45'
                       }`}
                     >
                       <div>
-                        <div className="font-serif text-sm md:text-base font-medium text-white">{lay.name}</div>
-                        <div className="font-mono text-[11px] text-slate-400 mt-0.5">{lay.meta}</div>
+                        <div className="font-serif text-sm md:text-base font-medium text-[#1C1917]">{lay.name}</div>
+                        <div className="font-mono text-[11px] text-[#57534E] mt-0.5">{lay.meta}</div>
                       </div>
-                      <div className="font-mono text-xs md:text-sm font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-lg shrink-0">
+                      <div className="font-mono text-xs md:text-sm font-semibold text-emerald-700 bg-emerald-600/10 border border-emerald-600/25 px-3 py-1 rounded-lg shrink-0">
                         {lay.price}
                       </div>
                     </button>
                   ))}
                 </div>
 
-                <div className="lg:col-span-5 rounded-2xl border border-gold/30 bg-gradient-to-br from-white/[0.05] to-transparent p-4 md:p-5 flex flex-col justify-between">
+                <div className="lg:col-span-5 rounded-2xl border border-gold/30 bg-white/75 p-4 md:p-5 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <span className="font-mono text-[10px] uppercase tracking-widest text-gold">Selected Specification</span>
-                      <span className="font-mono text-sm font-bold text-emerald-400">{activeLayout.price}</span>
+                      <span className="font-mono text-sm font-bold text-emerald-700">{activeLayout.price}</span>
                     </div>
-                    <h3 className="font-serif text-xl font-semibold text-white mb-1.5">{activeLayout.name}</h3>
-                    <p className="text-xs text-slate-300 leading-relaxed mb-4">{activeLayout.specs}</p>
+                    <h3 className="font-serif text-xl font-semibold text-[#1C1917] mb-1.5">{activeLayout.name}</h3>
+                    <p className="text-xs text-[#44403C] leading-relaxed mb-4">{activeLayout.specs}</p>
                   </div>
 
                   <div className="space-y-2">
@@ -1317,14 +1318,14 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
                       <button
                         type="button"
                         onClick={() => scrollTo('projects')}
-                        className="rounded-xl py-2 px-3 text-xs font-medium text-slate-200 border border-white/15 bg-white/5 hover:bg-white/10 cursor-pointer"
+                        className="rounded-xl py-2 px-3 text-xs font-medium text-[#1C1917] border border-gold/25 bg-white/80 hover:bg-gold/10 cursor-pointer"
                       >
                         Real Photos Gallery
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenQuote?.(activeLayout.name)}
-                        className="rounded-xl py-2 px-3 text-xs font-medium text-gold border border-gold/35 bg-gold/10 hover:bg-gold/20 cursor-pointer"
+                        className="rounded-xl py-2 px-3 text-xs font-medium text-[#8C6115] border border-gold/35 bg-gold/10 hover:bg-gold/20 cursor-pointer"
                       >
                         Request Quote
                       </button>
@@ -1341,7 +1342,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       {mode === 'tour' && (
         <div className="absolute inset-0 z-20 pointer-events-none">
           <div className="absolute top-32 left-1/2 -translate-x-1/2 glass-pill rounded-full px-5 py-2 flex items-center gap-3 pointer-events-auto whitespace-nowrap">
-            <span className="font-serif text-sm font-medium text-white">{TOUR_ROOMS[tourRoom].name}</span>
+            <span className="font-serif text-sm font-semibold text-[#1C1917]">{TOUR_ROOMS[tourRoom].name}</span>
             <span className="w-1 h-1 rounded-full bg-gold" />
             <span className="font-mono text-[10px] md:text-xs text-gold uppercase tracking-wider">Drag 360°</span>
           </div>
@@ -1365,8 +1366,8 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
               }}
               className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 group cursor-pointer"
             >
-              <span className="hotspot-dot relative w-4 h-4 rounded-full bg-gold border-2 border-obsidian shadow-lg" />
-              <span className="glass-pill rounded-full px-2.5 py-1 text-[11px] font-medium text-white whitespace-nowrap group-hover:border-gold/60 transition-colors">
+              <span className="hotspot-dot relative w-4 h-4 rounded-full bg-gold border-2 border-white shadow-lg" />
+              <span className="glass-pill rounded-full px-2.5 py-1 text-[11px] font-medium text-[#1C1917] whitespace-nowrap group-hover:border-gold/60 transition-colors">
                 {hs.title}
               </span>
             </button>
@@ -1384,15 +1385,15 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
                 <button
                   type="button"
                   onClick={() => setActiveHotspotIdx(null)}
-                  className="text-slate-400 hover:text-white text-xs cursor-pointer"
+                  className="text-[#57534E] hover:text-[#1C1917] text-xs cursor-pointer"
                 >
                   ✕
                 </button>
               </div>
-              <h4 className="font-serif text-base font-semibold text-white mb-1">
+              <h4 className="font-serif text-base font-semibold text-[#1C1917] mb-1">
                 {TOUR_ROOMS[tourRoom].hotspots[activeHotspotIdx].title}
               </h4>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-xs text-[#44403C] leading-relaxed">
                 {TOUR_ROOMS[tourRoom].hotspots[activeHotspotIdx].desc}
               </p>
             </div>
@@ -1400,29 +1401,29 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
 
           {/* Bottom Floating Control Dock */}
           <div className="absolute bottom-5 left-3 right-3 md:left-1/2 md:-translate-x-1/2 md:w-auto glass-panel rounded-2xl md:rounded-full p-2.5 md:px-4 md:py-2 flex flex-wrap items-center justify-center gap-2 md:gap-3 pointer-events-auto">
-            <div className="flex items-center gap-1 bg-white/5 rounded-full p-1">
+            <div className="flex items-center gap-1 bg-gold/10 rounded-full p-1">
               {['Modular Kitchen', 'Walk-In Wardrobe', 'Living & TV'].map((label, i) => (
                 <button
                   key={label}
                   type="button"
                   onClick={() => selectTourRoom(i)}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-colors ${
-                    tourRoom === i ? 'bg-gold text-obsidian font-semibold' : 'text-slate-300 hover:text-white'
+                    tourRoom === i ? 'bg-gold text-white font-semibold' : 'text-[#44403C] hover:text-[#1C1917]'
                   }`}
                 >
                   {label}
                 </button>
               ))}
             </div>
-            <div className="hidden md:block w-[1px] h-6 bg-white/15" />
-            <div className="flex items-center gap-1 bg-white/5 rounded-full p-1">
+            <div className="hidden md:block w-[1px] h-6 bg-gold/25" />
+            <div className="flex items-center gap-1 bg-gold/10 rounded-full p-1">
               {(['golden', 'daylight', 'evening'] as LightingMood[]).map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => applyLightingMood(m)}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium capitalize cursor-pointer ${
-                    lightingMood === m ? 'bg-amber-500/25 text-amber-300 border border-amber-400/40' : 'text-slate-300 hover:text-white'
+                    lightingMood === m ? 'bg-amber-600 text-white border border-amber-700/40' : 'text-[#44403C] hover:text-[#1C1917]'
                   }`}
                 >
                   {m === 'golden' ? 'Golden Hour' : m === 'daylight' ? 'Daylight' : 'Evening'}
@@ -1448,17 +1449,17 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
               <Layers className="w-3.5 h-3.5 text-gold" />
               Precision Factory Engineering
             </div>
-            <h2 className="font-serif text-2xl md:text-3xl font-semibold text-white mb-2">
+            <h2 className="font-serif text-2xl md:text-3xl font-semibold text-[#1C1917] mb-2">
               Engineered In Our Own Mysore Unit.
             </h2>
-            <p className="text-xs text-slate-300/85 leading-relaxed mb-4">
+            <p className="text-xs text-[#44403C] leading-relaxed mb-4">
               Technology equal to Century (we supply ply to Austin &amp; Century), crafted with 19mm MR, BWR &amp; Pure BWP Gurjan Plywood backed by a 10-year written assurance.
             </p>
 
-            <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 mb-4">
+            <div className="rounded-2xl bg-white/70 border border-gold/25 p-3.5 mb-4">
               <div className="flex items-center justify-between text-[11px] font-mono mb-2">
-                <span className="text-slate-300 uppercase tracking-wider">Explode / Assemble Layers</span>
-                <span className="text-gold">{explodePct}%</span>
+                <span className="text-[#44403C] uppercase tracking-wider">Explode / Assemble Layers</span>
+                <span className="text-gold font-semibold">{explodePct}%</span>
               </div>
               <input
                 type="range"
@@ -1477,11 +1478,11 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
                   type="button"
                   onClick={() => selectLayer(i)}
                   className={`w-full text-left rounded-xl p-3 border transition-all cursor-pointer ${
-                    selectedLayerIdx === i ? 'border-gold/55 bg-gold/10' : 'border-white/10 bg-white/[0.03] hover:border-white/25'
+                    selectedLayerIdx === i ? 'border-gold bg-gold/12' : 'border-gold/20 bg-white/65 hover:border-gold/45'
                   }`}
                 >
                   <div className="font-mono text-[10px] text-gold uppercase tracking-wider">{item.tag}</div>
-                  <div className="text-xs font-semibold text-white mt-0.5">{item.title}</div>
+                  <div className="text-xs font-semibold text-[#1C1917] mt-0.5">{item.title}</div>
                 </button>
               ))}
             </div>
@@ -1490,19 +1491,19 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
           <div className="absolute bottom-4 left-3 right-3 md:bottom-5 md:left-6 md:right-6 glass-panel rounded-2xl p-3.5 md:px-8 md:py-4 grid grid-cols-2 md:grid-cols-4 gap-4 pointer-events-auto">
             <div>
               <div className="font-serif text-xl md:text-2xl font-bold text-gold">15+ Years</div>
-              <div className="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Interior Experience</div>
+              <div className="font-mono text-[10px] text-[#57534E] uppercase tracking-wider">Interior Experience</div>
             </div>
             <div>
-              <div className="font-serif text-xl md:text-2xl font-bold text-white">10 Years</div>
-              <div className="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Written Plywood Assurance</div>
+              <div className="font-serif text-xl md:text-2xl font-bold text-[#1C1917]">10 Years</div>
+              <div className="font-mono text-[10px] text-[#57534E] uppercase tracking-wider">Written Plywood Assurance</div>
             </div>
             <div>
-              <div className="font-serif text-xl md:text-2xl font-bold text-emerald-400">50+ Projects</div>
-              <div className="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Delivered Nationwide</div>
+              <div className="font-serif text-xl md:text-2xl font-bold text-emerald-700">50+ Projects</div>
+              <div className="font-mono text-[10px] text-[#57534E] uppercase tracking-wider">Delivered Nationwide</div>
             </div>
             <div>
-              <div className="font-serif text-xl md:text-2xl font-bold text-white">Mysore</div>
-              <div className="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Own Plywood Factory</div>
+              <div className="font-serif text-xl md:text-2xl font-bold text-[#1C1917]">Mysore</div>
+              <div className="font-mono text-[10px] text-[#57534E] uppercase tracking-wider">Own Plywood Factory</div>
             </div>
           </div>
         </div>
@@ -1513,7 +1514,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
         <button
           type="button"
           onClick={() => scrollTo('about')}
-          className="absolute bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-44 z-20 glass-pill rounded-full px-4 py-2 text-xs font-mono text-slate-200 hover:text-gold hover:border-gold/50 transition-all inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+          className="absolute bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-44 z-20 glass-pill rounded-full px-4 py-2 text-xs font-mono text-[#1C1917] font-medium hover:text-gold hover:border-gold/60 transition-all inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
         >
           <span>Scroll for Rate Card &amp; 18 Real Photos</span>
           <ArrowDown className="w-3.5 h-3.5 text-gold animate-bounce" />

@@ -104,7 +104,7 @@ export function PricingPackages({ onRequestQuote }: PricingPackagesProps) {
   const estimatorSummary = `Hello SMR Modulars! I'd like a quotation for Package ${selectedPackage.slno} (${selectedPackage.name}): Wardrobe/TV/Study ${wardrobeSqft} sq.ft @ ₹${activeWardrobeRate}/sq.ft + Kitchen ${kitchenSqft} sq.ft (${activeKitchenOption.label} @ ₹${kitchenRate}/sq.ft). Estimated total: ₹${estimateTotal.toLocaleString('en-IN')}.`;
 
   return (
-    <section id="pricing" className="section-padding bg-obsidian-ambient relative overflow-hidden border-t border-white/10">
+    <section id="pricing" className="section-padding bg-obsidian-ambient relative overflow-hidden border-t border-gold/20">
       <div className="container-max">
         <div className="text-center mb-12">
           <p className="text-gold font-medium mb-2">Transparent Factory Pricing</p>
@@ -150,7 +150,7 @@ export function PricingPackages({ onRequestQuote }: PricingPackagesProps) {
                   <p className="text-xs text-muted-foreground mt-1 mb-5">{tier.subtitle}</p>
 
                   {/* Rates Box */}
-                  <div className="rounded-xl bg-white/[0.04] p-4 mb-5 space-y-3 border border-white/10 backdrop-blur-sm">
+                  <div className="rounded-xl bg-[#FAF7F0]/80 p-4 mb-5 space-y-3 border border-gold/20 backdrop-blur-sm">
                     <div>
                       <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
                         Wardrobe / TV Unit / Study

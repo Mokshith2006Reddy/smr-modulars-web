@@ -63,39 +63,39 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="section-padding bg-obsidian-elevated relative overflow-hidden border-t border-white/10">
+    <section id="contact" className="section-padding bg-obsidian-elevated relative overflow-hidden border-t border-gold/20">
       <div className="container-max">
         <div className="grid lg:grid-cols-2 gap-12 items-start">
           <div>
             <p className="text-gold font-medium mb-2">Get In Touch</p>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#1C1917] mb-6">
               Let&apos;s Create Something Beautiful Together
             </h2>
-            <p className="text-foreground/80 leading-relaxed mb-8">
+            <p className="text-[#44403C] leading-relaxed mb-8">
               Ready to transform your space? Contact us today for a free consultation. Our team is
               here to help bring your vision to life.
             </p>
 
             <div className="space-y-6">
               <a href="tel:7720076066" className="flex items-center gap-4 group">
-                <div className="p-3 rounded-lg bg-white/10 border border-white/10 group-hover:bg-gold/20 group-hover:border-gold/40 transition-colors duration-300">
+                <div className="p-3 rounded-lg bg-gold/10 border border-gold/25 group-hover:bg-gold/20 group-hover:border-gold/50 transition-colors duration-300">
                   <Phone className="w-5 h-5 text-gold" />
                 </div>
                 <div>
                   <p className="text-muted-foreground text-sm">Phone</p>
-                  <p className="text-white font-medium group-hover:text-gold transition-colors">
+                  <p className="text-[#1C1917] font-semibold group-hover:text-gold transition-colors">
                     7720076066
                   </p>
                 </div>
               </a>
 
               <a href="mailto:infosmrinteriors@gmail.com" className="flex items-center gap-4 group">
-                <div className="p-3 rounded-lg bg-white/10 border border-white/10 group-hover:bg-gold/20 group-hover:border-gold/40 transition-colors duration-300">
+                <div className="p-3 rounded-lg bg-gold/10 border border-gold/25 group-hover:bg-gold/20 group-hover:border-gold/50 transition-colors duration-300">
                   <Mail className="w-5 h-5 text-gold" />
                 </div>
                 <div>
                   <p className="text-muted-foreground text-sm">Email</p>
-                  <p className="text-white font-medium group-hover:text-gold transition-colors">
+                  <p className="text-[#1C1917] font-semibold group-hover:text-gold transition-colors">
                     infosmrinteriors@gmail.com
                   </p>
                 </div>
@@ -109,24 +109,24 @@ export function Contact() {
                 rel="noopener noreferrer"
                 className="flex items-center gap-4 group"
               >
-                <div className="p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/30 group-hover:bg-emerald-500/30 transition-colors duration-300">
-                  <MessageCircle className="w-5 h-5 text-emerald-300" />
+                <div className="p-3 rounded-lg bg-emerald-600/15 border border-emerald-600/30 group-hover:bg-emerald-600/25 transition-colors duration-300">
+                  <MessageCircle className="w-5 h-5 text-emerald-700" />
                 </div>
                 <div>
                   <p className="text-muted-foreground text-sm">WhatsApp Consultation</p>
-                  <p className="text-white font-medium group-hover:text-emerald-300 transition-colors">
+                  <p className="text-[#1C1917] font-semibold group-hover:text-emerald-700 transition-colors">
                     Chat with our design team →
                   </p>
                 </div>
               </a>
 
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-lg bg-white/10 border border-white/10">
+                <div className="p-3 rounded-lg bg-gold/10 border border-gold/25">
                   <MapPin className="w-5 h-5 text-gold" />
                 </div>
                 <div>
                   <p className="text-muted-foreground text-sm">Service Area</p>
-                  <p className="text-white font-medium">
+                  <p className="text-[#1C1917] font-semibold">
                     Own Mysore Plywood Unit · Pan-India Delivery
                   </p>
                 </div>
@@ -140,14 +140,14 @@ export function Contact() {
             </h3>
 
             {submittedSummary ? (
-              <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/35 p-6 text-emerald-100 space-y-4">
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-6 text-emerald-950 space-y-4">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-serif font-semibold text-lg text-white">
+                    <h4 className="font-serif font-semibold text-lg text-emerald-950">
                       Enquiry Saved Successfully!
                     </h4>
-                    <p className="text-sm text-emerald-200/90 mt-1">
+                    <p className="text-sm text-emerald-800 mt-1">
                       Thank you for contacting SMR Modulars. Our design specialist will call you
                       shortly.
                     </p>
