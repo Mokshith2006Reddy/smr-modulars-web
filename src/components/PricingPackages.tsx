@@ -125,10 +125,15 @@ export function PricingPackages({ onRequestQuote }: PricingPackagesProps) {
             return (
               <div
                 key={tier.slno}
-                className={`card-elevated p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 ${
-                  isPopular ? 'border-2 border-gold shadow-medium relative' : ''
+                className={`card-elevated luxury-card-glow p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden ${
+                  isPopular
+                    ? 'border-2 border-gold shadow-[0_0_50px_rgba(212,168,83,0.16)] lg:-translate-y-1.5'
+                    : ''
                 }`}
               >
+                {isPopular && (
+                  <div className="gold-hairline absolute top-0 inset-x-0" />
+                )}
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span className="text-xs font-bold uppercase tracking-widest text-gold">
@@ -145,7 +150,7 @@ export function PricingPackages({ onRequestQuote }: PricingPackagesProps) {
                   <p className="text-xs text-muted-foreground mt-1 mb-5">{tier.subtitle}</p>
 
                   {/* Rates Box */}
-                  <div className="rounded-xl bg-secondary p-4 mb-5 space-y-3 border border-border">
+                  <div className="rounded-xl bg-white/[0.04] p-4 mb-5 space-y-3 border border-white/10 backdrop-blur-sm">
                     <div>
                       <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
                         Wardrobe / TV Unit / Study

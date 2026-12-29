@@ -88,7 +88,7 @@ export function Projects({
                 <span>{category}</span>
                 <span
                   className={`ml-1.5 text-xs ${
-                    active ? 'text-gold-light' : 'text-muted-foreground'
+                    active ? 'text-obsidian/80 font-bold' : 'text-muted-foreground'
                   }`}
                 >
                   ({count})
@@ -121,7 +121,7 @@ export function Projects({
               return (
                 <article
                   key={project.id}
-                  className="group card-elevated overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-medium"
+                  className="group card-elevated luxury-card-glow overflow-hidden"
                 >
                   <button
                     type="button"
@@ -172,7 +172,7 @@ export function Projects({
                       </div>
                     </div>
 
-                    <div className="p-4 bg-card">
+                    <div className="p-4 border-t border-white/10 bg-black/25">
                       <p className="text-sm text-muted-foreground line-clamp-2">
                         {project.description}
                       </p>

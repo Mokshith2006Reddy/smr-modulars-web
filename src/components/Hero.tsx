@@ -374,15 +374,20 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(w, h);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.35;
 
-    const marbleTex = createMarbleTexture('#141820', '#2E3545');
-    const whiteMarbleTex = createMarbleTexture('#EDEAE2', '#B5AFA2');
-    const darkFloorTex = createMarbleTexture('#161A22', '#262D3B');
+    const marbleTex = createMarbleTexture('#1a202c', '#3b4459');
+    const whiteMarbleTex = createMarbleTexture('#F2EFE9', '#C0B8A8');
+    const darkFloorTex = createMarbleTexture('#1a202b', '#2e3648');
     const woodTex = createWoodPlyTexture();
 
-    const matteDarkMat = new THREE.MeshStandardMaterial({ color: 0x181d26, roughness: 0.55, metalness: 0.25 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4a853, roughness: 0.25, metalness: 0.85 });
+    const matteDarkMat = new THREE.MeshStandardMaterial({ color: 0x262e3d, roughness: 0.45, metalness: 0.35 });
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xe2b764,
+      emissive: 0x2a1c06,
+      roughness: 0.22,
+      metalness: 0.85,
+    });
     const ledMat = new THREE.MeshBasicMaterial({ color: 0xffd27d });
     const marbleTopMat = new THREE.MeshStandardMaterial({ map: whiteMarbleTex, roughness: 0.2, metalness: 0.1 });
     const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.55 });
@@ -399,11 +404,11 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     scene.add(explorerGroup);
     lightsRef.current.explorerGroup = explorerGroup;
 
-    explorerGroup.add(new THREE.AmbientLight(0xb8c7df, 0.85));
-    const dirLight = new THREE.DirectionalLight(0xffe8c2, 1.35);
+    explorerGroup.add(new THREE.AmbientLight(0xdbeafe, 1.05));
+    const dirLight = new THREE.DirectionalLight(0xffe8c2, 1.55);
     dirLight.position.set(8, 12, 8);
     explorerGroup.add(dirLight);
-    const fillLight = new THREE.PointLight(0xd4a853, 1.1, 24);
+    const fillLight = new THREE.PointLight(0xd4a853, 1.4, 26);
     fillLight.position.set(1.5, 4.2, 4.8);
     explorerGroup.add(fillLight);
 
@@ -1067,7 +1072,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
                 src={src}
                 alt=""
                 aria-hidden="true"
-                className="w-full h-full object-cover opacity-45 brightness-75"
+                className="w-full h-full object-cover opacity-60 brightness-90 saturate-110"
               />
               <div
                 className="absolute inset-x-0 top-0 h-32"
@@ -1084,7 +1089,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(6,8,12,0.48) 0%, rgba(6,8,12,0.38) 50%, rgba(6,8,12,0.58) 100%)',
+              'linear-gradient(95deg, rgba(6,8,12,0.84) 0%, rgba(6,8,12,0.58) 38%, rgba(6,8,12,0.28) 72%, rgba(6,8,12,0.46) 100%)',
           }}
         />
       </div>
