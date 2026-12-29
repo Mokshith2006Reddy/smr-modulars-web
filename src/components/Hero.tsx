@@ -747,7 +747,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       const past = sy > hh * 0.42;
       setScrolledPastHero((prev) => (prev !== past ? past : prev));
       if (panoramaStripRef.current) {
-        panoramaStripRef.current.style.transform = `translate3d(0, ${-ratio * 54}%, 0) scale(${1.03 + ratio * 0.06})`;
+        panoramaStripRef.current.style.transform = `translate3d(0, ${-ratio * 75}%, 0) scale(${1.02 + ratio * 0.05})`;
       }
       if (gridBgRef.current) {
         gridBgRef.current.style.backgroundPositionY = `${-sy * 0.42}px`;
@@ -1054,32 +1054,31 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
         <div
           ref={panoramaStripRef}
           className="w-full will-change-transform origin-center"
-          style={{ height: '240vh' }}
+          style={{ height: '400vh' }}
         >
-          <img
-            src="/images/smr/hero-interior.jpg"
-            alt=""
-            aria-hidden="true"
-            className="w-full h-[60vh] object-cover opacity-45 brightness-75"
-          />
-          <img
-            src="/images/smr/kitchen-1.jpg"
-            alt=""
-            aria-hidden="true"
-            className="w-full h-[60vh] object-cover opacity-45 brightness-75"
-          />
-          <img
-            src="/images/smr/living-1.jpg"
-            alt=""
-            aria-hidden="true"
-            className="w-full h-[60vh] object-cover opacity-45 brightness-75"
-          />
-          <img
-            src="/images/smr/wardrobe-1.jpg"
-            alt=""
-            aria-hidden="true"
-            className="w-full h-[60vh] object-cover opacity-45 brightness-75"
-          />
+          {[
+            '/images/smr/hero-interior.jpg',
+            '/images/smr/kitchen-1.jpg',
+            '/images/smr/living-1.jpg',
+            '/images/smr/wardrobe-1.jpg',
+          ].map((src) => (
+            <div key={src} className="relative w-full h-[100vh] overflow-hidden">
+              <img
+                src={src}
+                alt=""
+                aria-hidden="true"
+                className="w-full h-full object-cover opacity-45 brightness-75"
+              />
+              <div
+                className="absolute inset-x-0 top-0 h-32"
+                style={{ background: 'linear-gradient(to bottom, rgba(6,8,12,0.85), transparent)' }}
+              />
+              <div
+                className="absolute inset-x-0 bottom-0 h-32"
+                style={{ background: 'linear-gradient(to top, rgba(6,8,12,0.85), transparent)' }}
+              />
+            </div>
+          ))}
         </div>
         <div
           className="absolute inset-0"
