@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { ArrowDown, Layers, Compass, RotateCcw, Sparkles, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowDown, Layers, Compass, RotateCcw, SlidersHorizontal, Sparkles, X, ZoomIn, ZoomOut } from 'lucide-react';
 
 interface HeroProps {
   onOpenAdvisor: () => void;
@@ -208,7 +208,56 @@ const TOUR_ROOMS = [
       },
     ],
   },
+  {
+    name: 'Whole Home Turnkey Interior Suite',
+    hotspots: [
+      {
+        pos: [-2.55, 1.45, -2.5] as [number, number, number],
+        tag: 'KITCHEN & DINING BAY',
+        title: 'Modular Kitchen & Countertop',
+        desc: 'BWR / Pure Gurjan waterproof kitchen paired with SS baskets & Tandem soft-close (₹1,350–₹1,700/sqft).',
+      },
+      {
+        pos: [0, 1.95, -3.7] as [number, number, number],
+        tag: 'LIVING & POP CEILING',
+        title: 'Full Living, TV Unit & POP Cove',
+        desc: 'Architect-planned fluted timber wall, sculpted POP ceiling lighting, and custom TV console.',
+      },
+      {
+        pos: [2.55, 1.6, -2.45] as [number, number, number],
+        tag: 'WARDROBE & BEDROOM',
+        title: 'Wardrobes, Study & Master Suite',
+        desc: '19mm MR, BWR & Pure Neem BWP factory plywood (₹1,100–₹1,450/sqft) with 10-year written assurance.',
+      },
+    ],
+  },
 ];
+
+const CABINET_FINISHES = [
+  { id: 'walnut', label: 'Satin Walnut', hex: 0x5c4332, swatch: '#5C4332' },
+  { id: 'teak', label: 'Honey Teak', hex: 0x8e5d33, swatch: '#8E5D33' },
+  { id: 'espresso', label: 'Matte Espresso', hex: 0x2d2420, swatch: '#2D2420' },
+  { id: 'cashmere', label: 'Cashmere Sand', hex: 0xd6cab8, swatch: '#D6CAB8' },
+] as const;
+
+const WALL_TONES = [
+  { id: 'alabaster', label: 'Warm Alabaster', hex: 0xf3ede2, swatch: '#F3EDE2' },
+  { id: 'champagne', label: 'Champagne Cream', hex: 0xeae0cf, swatch: '#EAE0CF' },
+  { id: 'sage', label: 'Soft Sage', hex: 0xdbe2d8, swatch: '#DBE2D8' },
+  { id: 'slate', label: 'Dusk Slate', hex: 0x2b323e, swatch: '#2B323E' },
+] as const;
+
+const MARBLE_TONES = [
+  { id: 'carrara', label: 'Carrara White', hex: 0xffffff, swatch: '#F9F8F6' },
+  { id: 'travertine', label: 'Warm Travertine', hex: 0xe7dcc6, swatch: '#E7DCC6' },
+  { id: 'nero', label: 'Charcoal Nero', hex: 0x2a2e36, swatch: '#2A2E36' },
+] as const;
+
+const PLY_PACKAGES = [
+  'MR Grade (₹1,100/sqft)',
+  'BWR Gurjan (₹1,250/sqft)',
+  'Pure BWP (₹1,350–₹1,450/sqft)',
+] as const;
 
 const LAYER_ITEMS = [
   {
@@ -297,6 +346,11 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
   const [webglReady, setWebglReady] = useState<boolean>(true);
   const [tourFov, setTourFov] = useState<number>(74);
   const [explorerZoom, setExplorerZoom] = useState<number>(1.0);
+  const [finishEditorOpen, setFinishEditorOpen] = useState<boolean>(false);
+  const [cabinetId, setCabinetId] = useState<string>('walnut');
+  const [wallId, setWallId] = useState<string>('alabaster');
+  const [marbleId, setMarbleId] = useState<string>('carrara');
+  const [plyPackage, setPlyPackage] = useState<string>(PLY_PACKAGES[1]);
 
   const stateRef = useRef({
     mode: 'explorer' as StudioMode,
@@ -324,6 +378,9 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     tourAmbient?: THREE.AmbientLight;
     tourSun?: THREE.DirectionalLight;
     tourWarm?: THREE.PointLight;
+    matteDarkMat?: THREE.MeshStandardMaterial;
+    wallMat?: THREE.MeshStandardMaterial;
+    marbleTopMat?: THREE.MeshStandardMaterial;
     tourRoomGroups: THREE.Group[];
     explorerGroup?: THREE.Group;
     tourGroup?: THREE.Group;
@@ -386,6 +443,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     const woodTex = createWoodPlyTexture();
 
     const matteDarkMat = new THREE.MeshStandardMaterial({ color: 0x5c4332, roughness: 0.48, metalness: 0.15 });
+    lightsRef.current.matteDarkMat = matteDarkMat;
     const goldMat = new THREE.MeshStandardMaterial({
       color: 0xc9973e,
       emissive: 0x362408,
@@ -394,6 +452,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     });
     const ledMat = new THREE.MeshBasicMaterial({ color: 0xffe4a0 });
     const marbleTopMat = new THREE.MeshStandardMaterial({ map: whiteMarbleTex, roughness: 0.2, metalness: 0.08 });
+    lightsRef.current.marbleTopMat = marbleTopMat;
     const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.5 });
     const bronzeGlassMat = new THREE.MeshStandardMaterial({
       color: 0x8f6b47,
@@ -611,6 +670,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
 
     const floorMat = new THREE.MeshStandardMaterial({ map: darkFloorTex, roughness: 0.28, metalness: 0.1 });
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xf3ede2, roughness: 0.8 });
+    lightsRef.current.wallMat = wallMat;
 
     function createRoomShell() {
       const g = new THREE.Group();
@@ -714,8 +774,81 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     r2.add(r2Led);
     r2.visible = false;
 
-    lightsRef.current.tourRoomGroups = [r0, r1, r2];
-    tourGroup.add(r0, r1, r2);
+    // Room 3: Whole Home Turnkey Interior Suite (Left Kitchen + Back Living/POP + Right Wardrobe + Dining/Lounge)
+    const r3 = createRoomShell();
+    // Back Feature TV Wall + Fluted Louvers + Floating Console
+    const r3Marble = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.0, 0.1), marbleTopMat);
+    r3Marble.position.set(0, 1.65, -4.35);
+    r3.add(r3Marble);
+    for (let s = 0; s < 5; s++) {
+      const sl1 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.0, 0.14), woodMat);
+      sl1.position.set(-2.3 + s * 0.18, 1.65, -4.3);
+      r3.add(sl1);
+      const sl2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.0, 0.14), woodMat);
+      sl2.position.set(1.6 + s * 0.18, 1.65, -4.3);
+      r3.add(sl2);
+    }
+    const r3TV = new THREE.Mesh(
+      new THREE.BoxGeometry(2.0, 1.12, 0.07),
+      new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: 0.12, metalness: 0.85 })
+    );
+    r3TV.position.set(0, 1.85, -4.23);
+    r3.add(r3TV);
+    const r3Console = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.38, 0.55), matteDarkMat);
+    r3Console.position.set(0, 0.45, -4.02);
+    r3.add(r3Console);
+    const r3ConsoleLed = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.035, 0.045), ledMat);
+    r3ConsoleLed.position.set(0, 0.24, -3.95);
+    r3.add(r3ConsoleLed);
+
+    // Left Wall: Modular Kitchen Bay
+    const r3KitchenBase = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.88, 4.2), matteDarkMat);
+    r3KitchenBase.position.set(-3.9, 0.44, -1.8);
+    r3.add(r3KitchenBase);
+    const r3KitchenTop = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.08, 4.28), marbleTopMat);
+    r3KitchenTop.position.set(-3.9, 0.92, -1.8);
+    r3.add(r3KitchenTop);
+    const r3KitchenUpper = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.95, 4.2), matteDarkMat);
+    r3KitchenUpper.position.set(-4.1, 2.35, -1.8);
+    r3.add(r3KitchenUpper);
+    const r3KitchenLed = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.045, 4.05), ledMat);
+    r3KitchenLed.position.set(-3.9, 1.84, -1.8);
+    r3.add(r3KitchenLed);
+
+    // Right Wall: Floor-to-Ceiling Walk-In Wardrobe & Study Unit
+    for (let z = -3.4; z <= -0.2; z += 1.06) {
+      const r3WUnit = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3.05, 1.0), matteDarkMat);
+      r3WUnit.position.set(3.95, 1.525, z);
+      r3.add(r3WUnit);
+      const r3WDoor = new THREE.Mesh(new THREE.BoxGeometry(0.045, 2.9, 0.94), bronzeGlassMat);
+      r3WDoor.position.set(3.58, 1.525, z);
+      r3.add(r3WDoor);
+      const r3WLed = new THREE.Mesh(new THREE.BoxGeometry(0.035, 2.8, 0.035), ledMat);
+      r3WLed.position.set(3.62, 1.525, z - 0.44);
+      r3.add(r3WLed);
+    }
+
+    // Center: Open-Plan Breakfast Island + Cream Boucle Sofa + Brass Halo Chandelier
+    const r3Island = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.88, 0.95), matteDarkMat);
+    r3Island.position.set(-1.35, 0.44, -1.75);
+    r3.add(r3Island);
+    const r3IslandTop = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.09, 1.06), marbleTopMat);
+    r3IslandTop.position.set(-1.35, 0.92, -1.75);
+    r3.add(r3IslandTop);
+    const r3Sofa = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 0.44, 0.9),
+      new THREE.MeshStandardMaterial({ color: 0xf1ece1, roughness: 0.72 })
+    );
+    r3Sofa.position.set(1.25, 0.22, -1.55);
+    r3.add(r3Sofa);
+    const r3Chandelier = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.035, 10, 48), goldMat);
+    r3Chandelier.rotation.x = Math.PI / 2;
+    r3Chandelier.position.set(0, 3.05, -2.0);
+    r3.add(r3Chandelier);
+    r3.visible = false;
+
+    lightsRef.current.tourRoomGroups = [r0, r1, r2, r3];
+    tourGroup.add(r0, r1, r2, r3);
 
     // --- 3. Material Layers Scene ---
     const layersGroup = new THREE.Group();
@@ -1040,6 +1173,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
   const switchMode = (nextMode: StudioMode) => {
     setMode(nextMode);
     setActiveHotspotIdx(null);
+    if (nextMode !== 'tour') setFinishEditorOpen(false);
     const l = lightsRef.current;
     if (l.explorerGroup && l.tourGroup && l.layersGroup) {
       l.explorerGroup.visible = nextMode === 'explorer';
@@ -1084,6 +1218,31 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     lightsRef.current.targetTourLon = 0;
     lightsRef.current.targetTourLat = 0;
   };
+
+  const applyCabinetFinish = (id: string, hex: number) => {
+    setCabinetId(id);
+    if (lightsRef.current.matteDarkMat) {
+      lightsRef.current.matteDarkMat.color.setHex(hex);
+    }
+  };
+
+  const applyWallTone = (id: string, hex: number) => {
+    setWallId(id);
+    if (lightsRef.current.wallMat) {
+      lightsRef.current.wallMat.color.setHex(hex);
+    }
+  };
+
+  const applyMarbleTone = (id: string, hex: number) => {
+    setMarbleId(id);
+    if (lightsRef.current.marbleTopMat) {
+      lightsRef.current.marbleTopMat.color.setHex(hex);
+    }
+  };
+
+  const activeCabinetLabel = CABINET_FINISHES.find((c) => c.id === cabinetId)?.label ?? 'Satin Walnut';
+  const activeWallLabel = WALL_TONES.find((w) => w.id === wallId)?.label ?? 'Warm Alabaster';
+  const activeMarbleLabel = MARBLE_TONES.find((m) => m.id === marbleId)?.label ?? 'Carrara White';
 
   const openZoneDrawer = (idx: number) => {
     setActiveZoneIndex(idx);
@@ -1515,15 +1674,144 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
             </div>
           )}
 
+          {/* Live Whole Home & Room Finish Customizer Panel */}
+          {finishEditorOpen && (
+            <div className="absolute bottom-24 left-3 right-3 md:left-1/2 md:-translate-x-1/2 md:w-[min(92vw,760px)] z-30 glass-panel rounded-2xl p-4 pointer-events-auto border border-gold/35 shadow-elevated">
+              <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-gold/20">
+                <div>
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-gold font-semibold">
+                    Live 3D Customizer · {TOUR_ROOMS[tourRoom].name}
+                  </span>
+                  <p className="text-xs text-[#57534E]">
+                    Tap swatches below to preview live finish &amp; whole-home edits in 3D before booking your quote.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFinishEditorOpen(false)}
+                  aria-label="Close finish editor"
+                  className="p-1.5 rounded-full hover:bg-gold/15 text-[#1C1917] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#57534E] mb-1.5">
+                    Cabinet Wood
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {CABINET_FINISHES.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => applyCabinetFinish(c.id, c.hex)}
+                        title={c.label}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium cursor-pointer transition-all ${
+                          cabinetId === c.id
+                            ? 'border-gold bg-gold/15 text-[#1C1917] font-semibold'
+                            : 'border-gold/20 bg-white/75 text-[#44403C] hover:border-gold/50'
+                        }`}
+                      >
+                        <span
+                          className="w-3 h-3 rounded-full border border-black/15 shrink-0"
+                          style={{ backgroundColor: c.swatch }}
+                        />
+                        <span>{c.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#57534E] mb-1.5">
+                    Walls &amp; Ceiling
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {WALL_TONES.map((wTone) => (
+                      <button
+                        key={wTone.id}
+                        type="button"
+                        onClick={() => applyWallTone(wTone.id, wTone.hex)}
+                        title={wTone.label}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium cursor-pointer transition-all ${
+                          wallId === wTone.id
+                            ? 'border-gold bg-gold/15 text-[#1C1917] font-semibold'
+                            : 'border-gold/20 bg-white/75 text-[#44403C] hover:border-gold/50'
+                        }`}
+                      >
+                        <span
+                          className="w-3 h-3 rounded-full border border-black/15 shrink-0"
+                          style={{ backgroundColor: wTone.swatch }}
+                        />
+                        <span>{wTone.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#57534E] mb-1.5">
+                    Countertop &amp; Marble
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {MARBLE_TONES.map((mTone) => (
+                      <button
+                        key={mTone.id}
+                        type="button"
+                        onClick={() => applyMarbleTone(mTone.id, mTone.hex)}
+                        title={mTone.label}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium cursor-pointer transition-all ${
+                          marbleId === mTone.id
+                            ? 'border-gold bg-gold/15 text-[#1C1917] font-semibold'
+                            : 'border-gold/20 bg-white/75 text-[#44403C] hover:border-gold/50'
+                        }`}
+                      >
+                        <span
+                          className="w-3 h-3 rounded-full border border-black/15 shrink-0"
+                          style={{ backgroundColor: mTone.swatch }}
+                        />
+                        <span>{mTone.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#57534E] mb-1.5">
+                    Plywood Spec
+                  </p>
+                  <div className="flex flex-col gap-1">
+                    {PLY_PACKAGES.map((pkg) => (
+                      <button
+                        key={pkg}
+                        type="button"
+                        onClick={() => setPlyPackage(pkg)}
+                        className={`text-left px-2.5 py-1 rounded-lg border text-[11px] font-medium cursor-pointer transition-all ${
+                          plyPackage === pkg
+                            ? 'border-emerald-600 bg-emerald-600/10 text-emerald-800 font-semibold'
+                            : 'border-gold/20 bg-white/75 text-[#44403C] hover:border-gold/50'
+                        }`}
+                      >
+                        {pkg}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Bottom Floating Control Dock */}
-          <div className="absolute bottom-5 left-3 right-3 md:left-1/2 md:-translate-x-1/2 md:w-auto glass-panel rounded-2xl md:rounded-full p-2.5 md:px-4 md:py-2 flex flex-wrap items-center justify-center gap-2 md:gap-3 pointer-events-auto">
-            <div className="flex items-center gap-1 bg-gold/10 rounded-full p-1">
-              {['Modular Kitchen', 'Walk-In Wardrobe', 'Living & TV'].map((label, i) => (
+          <div className="absolute bottom-5 left-3 right-3 sm:right-40 md:left-1/2 md:right-auto md:-translate-x-1/2 md:max-w-[calc(100vw-16rem)] glass-panel rounded-2xl md:rounded-full p-2 md:px-3.5 md:py-1.5 flex flex-wrap items-center justify-center gap-1.5 md:gap-2 pointer-events-auto">
+            <div className="flex flex-wrap items-center justify-center gap-1 bg-gold/10 rounded-full p-1">
+              {['Modular Kitchen', 'Walk-In Wardrobe', 'Living & TV', 'Whole Home'].map((label, i) => (
                 <button
                   key={label}
                   type="button"
                   onClick={() => selectTourRoom(i)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-colors ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
                     tourRoom === i ? 'bg-gold text-white font-semibold' : 'text-[#44403C] hover:text-[#1C1917]'
                   }`}
                 >
@@ -1538,7 +1826,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
                   key={m}
                   type="button"
                   onClick={() => applyLightingMood(m)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium capitalize cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-full text-xs font-medium capitalize cursor-pointer whitespace-nowrap ${
                     lightingMood === m ? 'bg-amber-600 text-white border border-amber-700/40' : 'text-[#44403C] hover:text-[#1C1917]'
                   }`}
                 >
@@ -1546,6 +1834,19 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
                 </button>
               ))}
             </div>
+            <button
+              type="button"
+              onClick={() => setFinishEditorOpen((prev) => !prev)}
+              aria-expanded={finishEditorOpen}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                finishEditorOpen
+                  ? 'bg-[#1C1917] text-white border-[#1C1917]'
+                  : 'bg-white/85 text-[#1C1917] border-gold/40 hover:border-gold hover:bg-gold/10'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-gold" />
+              <span>Edit Finishes</span>
+            </button>
             <div className="flex sm:hidden items-center gap-1 bg-gold/10 rounded-full p-1">
               <button
                 type="button"
@@ -1574,8 +1875,12 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
             </div>
             <button
               type="button"
-              onClick={() => onOpenQuote?.(TOUR_ROOMS[tourRoom].name)}
-              className="btn-emerald rounded-full px-4 py-1.5 text-xs cursor-pointer"
+              onClick={() =>
+                onOpenQuote?.(
+                  `${TOUR_ROOMS[tourRoom].name} (${activeCabinetLabel}, ${activeWallLabel}, ${activeMarbleLabel} — ${plyPackage})`
+                )
+              }
+              className="btn-emerald rounded-full px-4 py-1.5 text-xs cursor-pointer whitespace-nowrap"
             >
               Get Quote for This Space
             </button>
