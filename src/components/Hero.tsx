@@ -1059,7 +1059,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
           {[
             '/images/smr/hero-interior.jpg',
             '/images/smr/kitchen-1.jpg',
-            '/images/smr/living-1.jpg',
+            '/images/smr/living-room-1.jpg',
             '/images/smr/wardrobe-1.jpg',
           ].map((src) => (
             <div key={src} className="relative w-full h-[100vh] overflow-hidden">
