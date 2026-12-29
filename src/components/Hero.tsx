@@ -1676,7 +1676,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
 
           {/* Live Whole Home & Room Finish Customizer Panel */}
           {finishEditorOpen && (
-            <div className="absolute bottom-24 left-3 right-3 md:left-1/2 md:-translate-x-1/2 md:w-[min(92vw,760px)] z-30 glass-panel rounded-2xl p-4 pointer-events-auto border border-gold/35 shadow-elevated">
+            <div className="absolute bottom-32 left-3 right-3 md:left-1/2 md:-translate-x-1/2 md:w-[min(92vw,760px)] z-30 glass-panel rounded-2xl p-4 pointer-events-auto border border-gold/35 shadow-elevated max-h-[60vh] overflow-y-auto">
               <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-gold/20">
                 <div>
                   <span className="font-mono text-[10px] uppercase tracking-widest text-gold font-semibold">

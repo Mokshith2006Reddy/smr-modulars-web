@@ -28,13 +28,31 @@ export function QuoteModal({ open, project, defaultInterest, onClose }: QuoteMod
       setServiceInterest(project.category);
       setMessage(`I would like a quote similar to "${project.project_name}".`);
     } else if (defaultInterest) {
-      if (defaultInterest.startsWith('Package ')) {
+      const lower = defaultInterest.toLowerCase();
+      if (lower.startsWith('whole home') || lower.startsWith('package ') || lower.includes('full home')) {
         setServiceInterest('Full Home Interior');
-        setMessage(`Interested in ${defaultInterest}.`);
+      } else if (lower.includes('kitchen')) {
+        setServiceInterest('Modular Kitchen');
+      } else if (lower.includes('wardrobe')) {
+        setServiceInterest('Wardrobes');
+      } else if (lower.includes('tv')) {
+        setServiceInterest('TV Units');
+      } else if (lower.includes('living')) {
+        setServiceInterest('Living Room');
+      } else if (lower.includes('pop')) {
+        setServiceInterest('POP Design');
+      } else if (lower.includes('bedroom')) {
+        setServiceInterest('Bedroom');
+      } else if (lower.includes('bathroom')) {
+        setServiceInterest('Bathroom');
       } else {
-        setServiceInterest(defaultInterest);
-        setMessage('');
+        setServiceInterest('Full Home Interior');
       }
+      const isDetailedSpec =
+        defaultInterest.includes('(') ||
+        defaultInterest.startsWith('Package ') ||
+        defaultInterest.length > 26;
+      setMessage(isDetailedSpec ? `Interested in ${defaultInterest}.` : '');
     }
   }, [open, project, defaultInterest]);
 
