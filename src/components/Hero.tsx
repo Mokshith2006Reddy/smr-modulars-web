@@ -372,7 +372,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     camera.position.set(0, 4.6, 11.2);
     lightsRef.current.camera = camera;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
     renderer.setSize(w, h);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
@@ -392,11 +392,11 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     const ledMat = new THREE.MeshBasicMaterial({ color: 0xffe4a0 });
     const marbleTopMat = new THREE.MeshStandardMaterial({ map: whiteMarbleTex, roughness: 0.2, metalness: 0.08 });
     const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.5 });
-    const bronzeGlassMat = new THREE.MeshPhysicalMaterial({
+    const bronzeGlassMat = new THREE.MeshStandardMaterial({
       color: 0x8f6b47,
       transparent: true,
-      opacity: 0.42,
-      roughness: 0.14,
+      opacity: 0.45,
+      roughness: 0.16,
       metalness: 0.25,
     });
 
@@ -416,11 +416,11 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
 
     const plinth = new THREE.Mesh(
       new THREE.BoxGeometry(13.2, 0.14, 5.2),
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         map: marbleTex,
         transparent: true,
-        opacity: 0.42,
-        roughness: 0.18,
+        opacity: 0.44,
+        roughness: 0.2,
         metalness: 0.1,
       })
     );
@@ -443,7 +443,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     explorerGroup.add(archFrame);
 
     const orbitalRingOuter = new THREE.Mesh(
-      new THREE.TorusGeometry(4.4, 0.032, 16, 96),
+      new THREE.TorusGeometry(4.4, 0.032, 8, 64),
       goldMat
     );
     orbitalRingOuter.rotation.x = Math.PI / 2.35;
@@ -451,7 +451,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     explorerGroup.add(orbitalRingOuter);
 
     const orbitalRingInner = new THREE.Mesh(
-      new THREE.TorusGeometry(2.8, 0.024, 16, 80),
+      new THREE.TorusGeometry(2.8, 0.024, 8, 56),
       new THREE.MeshStandardMaterial({ color: 0x059669, emissive: 0x064e3b, metalness: 0.7, roughness: 0.25 })
     );
     orbitalRingInner.rotation.x = -Math.PI / 2.8;
@@ -571,7 +571,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       zoneHighlightFrames.push(frame);
     });
 
-    const pCount = 260;
+    const pCount = 120;
     const pGeo = new THREE.BufferGeometry();
     const pPos = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount; i++) {
@@ -761,10 +761,27 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     const mouseNDC = { x: 0, y: 0 };
     let isDragging = false;
     let prevPointer = { x: 0, y: 0 };
+    const perfCache = {
+      vw: window.innerWidth,
+      vh: window.innerHeight,
+      heroH: container.clientHeight || window.innerHeight,
+      maxScroll: Math.max(1, document.documentElement.scrollHeight - window.innerHeight),
+      sy: window.scrollY,
+      ratio: 0,
+      pastHero: false,
+    };
+
+    const syncScrollMetrics = () => {
+      perfCache.heroH = container.clientHeight || window.innerHeight;
+      perfCache.maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    };
 
     const handleResize = () => {
       const nw = window.innerWidth;
       const nh = window.innerHeight;
+      perfCache.vw = nw;
+      perfCache.vh = nh;
+      syncScrollMetrics();
       camera.aspect = nw / nh;
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
@@ -772,28 +789,31 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
 
     const handleScroll = () => {
       const sy = window.scrollY;
-      const hh = container.clientHeight || window.innerHeight;
-      const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const ratio = Math.min(1, Math.max(0, sy / maxS));
-      const past = sy > hh * 0.42;
-      setScrolledPastHero((prev) => (prev !== past ? past : prev));
+      perfCache.sy = sy;
+      if (perfCache.maxScroll < 10) syncScrollMetrics();
+      const ratio = Math.min(1, Math.max(0, sy / perfCache.maxScroll));
+      perfCache.ratio = ratio;
+      const past = sy > perfCache.heroH * 0.42;
+      if (perfCache.pastHero !== past) {
+        perfCache.pastHero = past;
+        setScrolledPastHero(past);
+      }
       if (panoramaStripRef.current) {
-        panoramaStripRef.current.style.transform = `translate3d(0, ${-ratio * 75}%, 0) scale(${1.02 + ratio * 0.05})`;
+        panoramaStripRef.current.style.transform = `translate3d(0, ${-ratio * 75}%, 0)`;
       }
       if (gridBgRef.current) {
-        gridBgRef.current.style.backgroundPositionY = `${-sy * 0.42}px`;
+        gridBgRef.current.style.transform = `translate3d(0, ${-(sy * 0.35) % 88}px, 0)`;
       }
       if (scrollOrbRef.current) {
-        scrollOrbRef.current.style.transform = `translate3d(0, ${-sy * 0.22}px, 0)`;
+        scrollOrbRef.current.style.transform = `translate3d(0, ${-sy * 0.2}px, 0)`;
       }
     };
 
     const onMouseMove = (e: MouseEvent) => {
-      const rect = container.getBoundingClientRect();
-      mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      if (mouseOrbRef.current) {
-        mouseOrbRef.current.style.background = `radial-gradient(560px circle at ${e.clientX}px ${e.clientY}px, rgba(212,168,83,0.22), rgba(16,185,129,0.06) 40%, transparent 70%)`;
+      mouseNDC.x = (e.clientX / perfCache.vw) * 2 - 1;
+      mouseNDC.y = -(e.clientY / perfCache.vh) * 2 + 1;
+      if (mouseOrbRef.current && !perfCache.pastHero) {
+        mouseOrbRef.current.style.transform = `translate3d(${e.clientX - 240}px, ${e.clientY - 240}px, 0)`;
       }
       if (isDragging && stateRef.current.mode === 'tour') {
         const dx = e.clientX - prevPointer.x;
@@ -834,28 +854,35 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
 
     window.addEventListener('resize', handleResize);
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
     canvas.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mouseup', onMouseUp);
     canvas.addEventListener('touchstart', onTouchStart, { passive: true });
     canvas.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('touchend', onMouseUp);
+    const resizeObserver = new ResizeObserver(() => {
+      syncScrollMetrics();
+      handleScroll();
+    });
+    resizeObserver.observe(document.body);
     handleScroll();
 
     const clock = new THREE.Clock();
     let rafId = 0;
     const scrollDesiredPos = new THREE.Vector3();
     const scrollDesiredLookAt = new THREE.Vector3();
+    const explorerDesiredPos = new THREE.Vector3();
+    const tourLookTarget = new THREE.Vector3();
+    const camDirVec = new THREE.Vector3();
+    const hsPosVec = new THREE.Vector3();
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
       const st = stateRef.current;
-      const sy = window.scrollY;
-      const hh = container.clientHeight || window.innerHeight;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const scrollRatio = Math.min(1, Math.max(0, sy / maxScroll));
-      const inScrollBackdrop = sy > hh * 0.42;
+      const sy = perfCache.sy;
+      const scrollRatio = perfCache.ratio;
+      const inScrollBackdrop = perfCache.pastHero;
 
       orbitalRingOuter.rotation.z = t * 0.14 + scrollRatio * 1.4;
       orbitalRingOuter.rotation.y = t * 0.08;
@@ -904,8 +931,10 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
         if (st.mode === 'explorer') {
           const px = st.activeZoneIndex === null ? mouseNDC.x * 0.65 : 0;
           const py = (st.activeZoneIndex === null ? mouseNDC.y * 0.35 : 0) - sy * 0.0035;
-          const desiredPos = lightsRef.current.targetCamPos.clone().add(new THREE.Vector3(px, py, 0));
-          camera.position.lerp(desiredPos, 0.055);
+          explorerDesiredPos.copy(lightsRef.current.targetCamPos);
+          explorerDesiredPos.x += px;
+          explorerDesiredPos.y += py;
+          camera.position.lerp(explorerDesiredPos, 0.055);
           currentLookAt.lerp(lightsRef.current.targetLookAt, 0.06);
           camera.lookAt(currentLookAt);
 
@@ -923,11 +952,11 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
 
           if (st.hoveredZoneIndex !== null && st.activeZoneIndex === null && hoverCardRef.current) {
             const z = ZONES_DATA[st.hoveredZoneIndex];
-            const p = new THREE.Vector3(...z.worldPos).project(camera);
-            const cw = window.innerWidth;
-            const ch = window.innerHeight;
-            const x = Math.min(Math.max(415, (p.x * 0.5 + 0.5) * cw - 120), cw - 280);
-            const y = Math.min(Math.max(120, (-p.y * 0.5 + 0.5) * ch - 70), ch - 190);
+            hsPosVec.set(...z.worldPos).project(camera);
+            const cw = perfCache.vw;
+            const ch = perfCache.vh;
+            const x = Math.min(Math.max(415, (hsPosVec.x * 0.5 + 0.5) * cw - 120), cw - 280);
+            const y = Math.min(Math.max(120, (-hsPosVec.y * 0.5 + 0.5) * ch - 70), ch - 190);
             hoverCardRef.current.style.left = `${x}px`;
             hoverCardRef.current.style.top = `${y}px`;
           }
@@ -936,30 +965,29 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
           lightsRef.current.tourLat += (lightsRef.current.targetTourLat - lightsRef.current.tourLat) * 0.08;
           const phi = THREE.MathUtils.degToRad(90 - lightsRef.current.tourLat);
           const theta = THREE.MathUtils.degToRad(lightsRef.current.tourLon - 90);
-          const lookTarget = new THREE.Vector3(
+          tourLookTarget.set(
             Math.sin(phi) * Math.cos(theta),
             Math.cos(phi),
             Math.sin(phi) * Math.sin(theta)
           ).add(camera.position);
-          camera.lookAt(lookTarget);
+          camera.lookAt(tourLookTarget);
 
-          const cw = window.innerWidth;
-          const ch = window.innerHeight;
-          const camDir = new THREE.Vector3();
-          camera.getWorldDirection(camDir);
+          const cw = perfCache.vw;
+          const ch = perfCache.vh;
+          camera.getWorldDirection(camDirVec);
           TOUR_ROOMS[st.tourRoom].hotspots.forEach((hs, idx) => {
             const el = hotspotRefs.current[idx];
             if (!el) return;
-            const posV = new THREE.Vector3(...hs.pos);
-            const dot = camDir.dot(posV.clone().sub(camera.position).normalize());
+            hsPosVec.set(...hs.pos);
+            const dot = camDirVec.dot(hsPosVec.clone().sub(camera.position).normalize());
             if (dot <= 0.15) {
               el.style.display = 'none';
               return;
             }
-            const proj = posV.project(camera);
+            hsPosVec.project(camera);
             el.style.display = 'flex';
-            el.style.left = `${(proj.x * 0.5 + 0.5) * cw}px`;
-            el.style.top = `${(-proj.y * 0.5 + 0.5) * ch}px`;
+            el.style.left = `${(hsPosVec.x * 0.5 + 0.5) * cw}px`;
+            el.style.top = `${(-hsPosVec.y * 0.5 + 0.5) * ch}px`;
           });
         } else if (st.mode === 'layers') {
           camera.position.lerp(lightsRef.current.targetCamPos, 0.06);
@@ -984,6 +1012,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
 
     return () => {
       cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('mousemove', onMouseMove);
@@ -1107,7 +1136,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
                 src={src}
                 alt=""
                 aria-hidden="true"
-                className="w-full h-full object-cover opacity-88 brightness-100 saturate-110 animate-ken-burns"
+                className="w-full h-full object-cover opacity-88 brightness-100 saturate-110"
               />
               <div
                 className="absolute inset-x-0 top-0 h-32"
@@ -1129,10 +1158,14 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
         />
       </div>
 
-      {/* Interactive Cursor Golden Aura Spotlight */}
+      {/* GPU-only Cursor Golden Aura Spotlight (translate3d, zero repaint) */}
       <div
         ref={mouseOrbRef}
-        className="fixed inset-0 pointer-events-none z-[1] transition-opacity duration-300"
+        className="fixed top-0 left-0 w-[480px] h-[480px] rounded-full pointer-events-none z-[1] will-change-transform"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(212,168,83,0.20) 0%, rgba(16,185,129,0.06) 45%, transparent 72%)',
+        }}
       />
 
       {/* Layer 1: Full-Page Fixed Scroll-Linked Three.js WebGL Canvas (Transparent Alpha) */}
@@ -1154,7 +1187,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       {/* Fixed Scroll-Linked Architectural Blueprint Grid & Depth Wash */}
       <div
         ref={gridBgRef}
-        className="fixed inset-0 pointer-events-none z-[1] opacity-65"
+        className="fixed -top-[88px] inset-x-0 -bottom-[88px] pointer-events-none z-[1] opacity-60 will-change-transform"
         style={{
           backgroundImage:
             'linear-gradient(to right, rgba(184,134,45,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(184,134,45,0.08) 1px, transparent 1px)',
