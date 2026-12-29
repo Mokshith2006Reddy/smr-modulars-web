@@ -282,9 +282,6 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
   const hotspotRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const hoverCardRef = useRef<HTMLDivElement>(null);
   const gridBgRef = useRef<HTMLDivElement>(null);
-  const scrollOrbRef = useRef<HTMLDivElement>(null);
-  const panoramaStripRef = useRef<HTMLDivElement>(null);
-  const mouseOrbRef = useRef<HTMLDivElement>(null);
 
   const [mode, setMode] = useState<StudioMode>('explorer');
   const [scrolledPastHero, setScrolledPastHero] = useState<boolean>(false);
@@ -378,7 +375,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     camera.position.set(0, 4.6, 11.2);
     lightsRef.current.camera = camera;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+    renderer.setPixelRatio(1);
     renderer.setSize(w, h);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
@@ -799,28 +796,19 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       if (perfCache.maxScroll < 10) syncScrollMetrics();
       const ratio = Math.min(1, Math.max(0, sy / perfCache.maxScroll));
       perfCache.ratio = ratio;
-      const past = sy > perfCache.heroH * 0.42;
+      const past = sy > perfCache.heroH * 0.92;
       if (perfCache.pastHero !== past) {
         perfCache.pastHero = past;
         setScrolledPastHero(past);
       }
-      if (panoramaStripRef.current) {
-        panoramaStripRef.current.style.transform = `translate3d(0, ${-ratio * 75}%, 0)`;
-      }
       if (gridBgRef.current) {
-        gridBgRef.current.style.transform = `translate3d(0, ${-(sy * 0.35) % 88}px, 0)`;
-      }
-      if (scrollOrbRef.current) {
-        scrollOrbRef.current.style.transform = `translate3d(0, ${-sy * 0.2}px, 0)`;
+        gridBgRef.current.style.transform = `translate3d(0, ${-(sy * 0.18) % 88}px, 0)`;
       }
     };
 
     const onMouseMove = (e: MouseEvent) => {
       mouseNDC.x = (e.clientX / perfCache.vw) * 2 - 1;
       mouseNDC.y = -(e.clientY / perfCache.vh) * 2 + 1;
-      if (mouseOrbRef.current && !perfCache.pastHero) {
-        mouseOrbRef.current.style.transform = `translate3d(${e.clientX - 240}px, ${e.clientY - 240}px, 0)`;
-      }
       if (isDragging && stateRef.current.mode === 'tour') {
         const dx = e.clientX - prevPointer.x;
         const dy = e.clientY - prevPointer.y;
@@ -908,155 +896,123 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
 
     const clock = new THREE.Clock();
     let rafId = 0;
-    const scrollDesiredPos = new THREE.Vector3();
-    const scrollDesiredLookAt = new THREE.Vector3();
+    let isHeroInView = true;
     const explorerDesiredPos = new THREE.Vector3();
     const tourLookTarget = new THREE.Vector3();
     const camDirVec = new THREE.Vector3();
     const hsPosVec = new THREE.Vector3();
 
+    const heroObserver = new IntersectionObserver(
+      (entries) => {
+        isHeroInView = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.02 }
+    );
+    heroObserver.observe(container);
+
     const animate = () => {
       rafId = requestAnimationFrame(animate);
+      if (!isHeroInView) return;
       const t = clock.getElapsedTime();
       const st = stateRef.current;
-      const sy = perfCache.sy;
-      const scrollRatio = perfCache.ratio;
-      const inScrollBackdrop = perfCache.pastHero;
 
-      orbitalRingOuter.rotation.z = t * 0.14 + scrollRatio * 1.4;
-      orbitalRingOuter.rotation.y = t * 0.08;
-      orbitalRingInner.rotation.z = -t * 0.18 - scrollRatio * 1.1;
-      orbitalRingInner.rotation.y = -t * 0.1;
-      pendant.position.y = 2.45 + Math.sin(t * 1.4) * 0.06;
+      orbitalRingOuter.rotation.z = t * 0.12;
+      orbitalRingOuter.rotation.y = t * 0.07;
+      orbitalRingInner.rotation.z = -t * 0.15;
+      orbitalRingInner.rotation.y = -t * 0.08;
+      pendant.position.y = 2.45 + Math.sin(t * 1.3) * 0.05;
 
-      const desiredFov = inScrollBackdrop ? 46 : st.mode === 'tour' ? st.tourFov : 45;
+      const desiredFov = st.mode === 'tour' ? st.tourFov : 45;
       if (Math.abs(camera.fov - desiredFov) > 0.08) {
         camera.fov += (desiredFov - camera.fov) * 0.14;
         camera.updateProjectionMatrix();
       }
 
-      if (inScrollBackdrop) {
-        explorerGroup.visible = true;
-        tourGroup.visible = false;
-        layersGroup.visible = false;
+      explorerGroup.visible = st.mode === 'explorer';
+      tourGroup.visible = st.mode === 'tour';
+      layersGroup.visible = st.mode === 'layers';
 
-        const camX = Math.sin(scrollRatio * Math.PI * 1.45) * 4.4 + mouseNDC.x * 0.35;
-        const camY = 4.4 - scrollRatio * 2.0 + mouseNDC.y * 0.2;
-        const camZ = 10.6 - Math.sin(scrollRatio * Math.PI) * 2.8;
-        scrollDesiredPos.set(camX, camY, camZ);
-        scrollDesiredLookAt.set(-1.4 + scrollRatio * 3.0, 1.3 - scrollRatio * 0.45, -0.45);
-
-        camera.position.lerp(scrollDesiredPos, 0.06);
-        currentLookAt.lerp(scrollDesiredLookAt, 0.06);
+      if (st.mode === 'explorer') {
+        const px = st.activeZoneIndex === null ? mouseNDC.x * 0.55 : 0;
+        const py = st.activeZoneIndex === null ? mouseNDC.y * 0.3 : 0;
+        explorerDesiredPos
+          .copy(lightsRef.current.targetCamPos)
+          .sub(lightsRef.current.targetLookAt)
+          .multiplyScalar(st.explorerZoom)
+          .add(lightsRef.current.targetLookAt);
+        explorerDesiredPos.x += px;
+        explorerDesiredPos.y += py;
+        camera.position.lerp(explorerDesiredPos, 0.06);
+        currentLookAt.lerp(lightsRef.current.targetLookAt, 0.06);
         camera.lookAt(currentLookAt);
 
-        const targetRotY = Math.sin(scrollRatio * Math.PI) * 0.14;
-        explorerGroup.rotation.y += (targetRotY - explorerGroup.rotation.y) * 0.06;
-
-        const activeScrollZone = scrollRatio < 0.36 ? 0 : scrollRatio < 0.72 ? 1 : 2;
+        const focusIdx = st.activeZoneIndex !== null ? st.activeZoneIndex : st.hoveredZoneIndex;
         zoneSpotlights.forEach((spot, i) => {
-          const targetInt = activeScrollZone === i ? 2.4 : 0.75;
-          spot.intensity += (targetInt - spot.intensity) * 0.07;
+          const targetInt = focusIdx === i ? 2.5 : focusIdx === null ? 1.15 : 0.45;
+          spot.intensity += (targetInt - spot.intensity) * 0.08;
         });
         zoneHighlightFrames.forEach((frame, i) => {
           const mat = frame.material as THREE.LineBasicMaterial;
-          const targetOp = activeScrollZone === i ? 0.55 : 0;
-          mat.opacity += (targetOp - mat.opacity) * 0.08;
+          const targetOp = focusIdx === i ? 0.85 : 0;
+          mat.opacity += (targetOp - mat.opacity) * 0.1;
         });
+        dustParticles.rotation.y = t * 0.025;
 
-        dustParticles.rotation.y = t * 0.03 + scrollRatio * 1.2;
-        dustParticles.position.y = -(sy * 0.002) % 2.4;
-      } else {
-        explorerGroup.visible = st.mode === 'explorer';
-        tourGroup.visible = st.mode === 'tour';
-        layersGroup.visible = st.mode === 'layers';
-        explorerGroup.rotation.y += (0 - explorerGroup.rotation.y) * 0.08;
-        dustParticles.position.y += (0 - dustParticles.position.y) * 0.08;
-
-        if (st.mode === 'explorer') {
-          const px = st.activeZoneIndex === null ? mouseNDC.x * 0.65 : 0;
-          const py = (st.activeZoneIndex === null ? mouseNDC.y * 0.35 : 0) - sy * 0.0035;
-          explorerDesiredPos
-            .copy(lightsRef.current.targetCamPos)
-            .sub(lightsRef.current.targetLookAt)
-            .multiplyScalar(st.explorerZoom)
-            .add(lightsRef.current.targetLookAt);
-          explorerDesiredPos.x += px;
-          explorerDesiredPos.y += py;
-          camera.position.lerp(explorerDesiredPos, 0.06);
-          currentLookAt.lerp(lightsRef.current.targetLookAt, 0.06);
-          camera.lookAt(currentLookAt);
-
-          const focusIdx = st.activeZoneIndex !== null ? st.activeZoneIndex : st.hoveredZoneIndex;
-          zoneSpotlights.forEach((spot, i) => {
-            const targetInt = focusIdx === i ? 2.5 : focusIdx === null ? 1.15 : 0.45;
-            spot.intensity += (targetInt - spot.intensity) * 0.08;
-          });
-          zoneHighlightFrames.forEach((frame, i) => {
-            const mat = frame.material as THREE.LineBasicMaterial;
-            const targetOp = focusIdx === i ? 0.85 : 0;
-            mat.opacity += (targetOp - mat.opacity) * 0.1;
-          });
-          dustParticles.rotation.y = t * 0.03;
-
-          if (st.hoveredZoneIndex !== null && st.activeZoneIndex === null && hoverCardRef.current) {
-            const z = ZONES_DATA[st.hoveredZoneIndex];
-            hsPosVec.set(...z.worldPos).project(camera);
-            const cw = perfCache.vw;
-            const ch = perfCache.vh;
-            const x = Math.min(Math.max(415, (hsPosVec.x * 0.5 + 0.5) * cw - 120), cw - 280);
-            const y = Math.min(Math.max(120, (-hsPosVec.y * 0.5 + 0.5) * ch - 70), ch - 190);
-            hoverCardRef.current.style.left = `${x}px`;
-            hoverCardRef.current.style.top = `${y}px`;
-          }
-        } else if (st.mode === 'tour') {
-          lightsRef.current.tourLon += (lightsRef.current.targetTourLon - lightsRef.current.tourLon) * 0.08;
-          lightsRef.current.tourLat += (lightsRef.current.targetTourLat - lightsRef.current.tourLat) * 0.08;
-          const phi = THREE.MathUtils.degToRad(90 - lightsRef.current.tourLat);
-          const theta = THREE.MathUtils.degToRad(lightsRef.current.tourLon - 90);
-          tourLookTarget.set(
-            Math.sin(phi) * Math.cos(theta),
-            Math.cos(phi),
-            Math.sin(phi) * Math.sin(theta)
-          ).add(camera.position);
-          camera.lookAt(tourLookTarget);
-
+        if (st.hoveredZoneIndex !== null && st.activeZoneIndex === null && hoverCardRef.current) {
+          const z = ZONES_DATA[st.hoveredZoneIndex];
+          hsPosVec.set(...z.worldPos).project(camera);
           const cw = perfCache.vw;
           const ch = perfCache.vh;
-          camera.getWorldDirection(camDirVec);
-          TOUR_ROOMS[st.tourRoom].hotspots.forEach((hs, idx) => {
-            const el = hotspotRefs.current[idx];
-            if (!el) return;
-            hsPosVec.set(...hs.pos);
-            const dot = camDirVec.dot(hsPosVec.clone().sub(camera.position).normalize());
-            if (dot <= 0.15) {
-              el.style.display = 'none';
-              return;
-            }
-            hsPosVec.project(camera);
-            el.style.display = 'flex';
-            el.style.left = `${(hsPosVec.x * 0.5 + 0.5) * cw}px`;
-            el.style.top = `${(-hsPosVec.y * 0.5 + 0.5) * ch}px`;
-          });
-        } else if (st.mode === 'layers') {
-          explorerDesiredPos
-            .copy(lightsRef.current.targetCamPos)
-            .sub(lightsRef.current.targetLookAt)
-            .multiplyScalar(st.explorerZoom)
-            .add(lightsRef.current.targetLookAt);
-          camera.position.lerp(explorerDesiredPos, 0.06);
-          currentLookAt.lerp(lightsRef.current.targetLookAt, 0.06);
-          camera.lookAt(currentLookAt);
-          layersGroup.rotation.y = t * 0.25 + mouseNDC.x * 0.25;
-          layersGroup.rotation.x = 0.18 + mouseNDC.y * 0.08;
-          layerMeshes.forEach((m, i) => {
-            const targetY = m.userData.baseY * (0.25 + st.explodeFactor * 1.15);
-            m.position.y += (targetY - m.position.y) * 0.1;
-            const targetScale = i === st.selectedLayerIdx ? 1.05 : 1.0;
-            m.scale.x += (targetScale - m.scale.x) * 0.1;
-            m.scale.z += (targetScale - m.scale.z) * 0.1;
-          });
+          const x = Math.min(Math.max(415, (hsPosVec.x * 0.5 + 0.5) * cw - 120), cw - 280);
+          const y = Math.min(Math.max(120, (-hsPosVec.y * 0.5 + 0.5) * ch - 70), ch - 190);
+          hoverCardRef.current.style.left = `${x}px`;
+          hoverCardRef.current.style.top = `${y}px`;
         }
+      } else if (st.mode === 'tour') {
+        lightsRef.current.tourLon += (lightsRef.current.targetTourLon - lightsRef.current.tourLon) * 0.08;
+        lightsRef.current.tourLat += (lightsRef.current.targetTourLat - lightsRef.current.tourLat) * 0.08;
+        const phi = THREE.MathUtils.degToRad(90 - lightsRef.current.tourLat);
+        const theta = THREE.MathUtils.degToRad(lightsRef.current.tourLon - 90);
+        tourLookTarget
+          .set(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta))
+          .add(camera.position);
+        camera.lookAt(tourLookTarget);
+
+        const cw = perfCache.vw;
+        const ch = perfCache.vh;
+        camera.getWorldDirection(camDirVec);
+        TOUR_ROOMS[st.tourRoom].hotspots.forEach((hs, idx) => {
+          const el = hotspotRefs.current[idx];
+          if (!el) return;
+          hsPosVec.set(...hs.pos);
+          const dot = camDirVec.dot(hsPosVec.clone().sub(camera.position).normalize());
+          if (dot <= 0.15) {
+            el.style.display = 'none';
+            return;
+          }
+          hsPosVec.project(camera);
+          el.style.display = 'flex';
+          el.style.left = `${(hsPosVec.x * 0.5 + 0.5) * cw}px`;
+          el.style.top = `${(-hsPosVec.y * 0.5 + 0.5) * ch}px`;
+        });
+      } else if (st.mode === 'layers') {
+        explorerDesiredPos
+          .copy(lightsRef.current.targetCamPos)
+          .sub(lightsRef.current.targetLookAt)
+          .multiplyScalar(st.explorerZoom)
+          .add(lightsRef.current.targetLookAt);
+        camera.position.lerp(explorerDesiredPos, 0.06);
+        currentLookAt.lerp(lightsRef.current.targetLookAt, 0.06);
+        camera.lookAt(currentLookAt);
+        layersGroup.rotation.y = t * 0.22 + mouseNDC.x * 0.22;
+        layersGroup.rotation.x = 0.18 + mouseNDC.y * 0.08;
+        layerMeshes.forEach((m, i) => {
+          const targetY = m.userData.baseY * (0.25 + st.explodeFactor * 1.15);
+          m.position.y += (targetY - m.position.y) * 0.1;
+          const targetScale = i === st.selectedLayerIdx ? 1.05 : 1.0;
+          m.scale.x += (targetScale - m.scale.x) * 0.1;
+          m.scale.z += (targetScale - m.scale.z) * 0.1;
+        });
       }
 
       renderer.render(scene, camera);
@@ -1066,6 +1022,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
 
     return () => {
       cancelAnimationFrame(rafId);
+      heroObserver.disconnect();
       resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll);
@@ -1197,61 +1154,60 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       ref={containerRef}
       className="relative h-[100dvh] min-h-[700px] w-full overflow-x-clip bg-transparent select-none"
     >
-      {/* Layer 0: Full-Bleed Continuous Scroll-Linked Luxury Interior Background */}
+      {/* Layer 0: Smooth Hardware-Composited Warm Champagne Architectural Background */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#FAF7F0]">
         <div
-          ref={panoramaStripRef}
-          className="w-full will-change-transform origin-center"
-          style={{ height: '400vh' }}
-        >
-          {[
-            '/images/smr/hero-interior.jpg',
-            '/images/smr/kitchen-1.jpg',
-            '/images/smr/living-room-1.jpg',
-            '/images/smr/wardrobe-1.jpg',
-          ].map((src) => (
-            <div key={src} className="relative w-full h-[100vh] overflow-hidden">
-              <img
-                src={src}
-                alt=""
-                aria-hidden="true"
-                className="w-full h-full object-cover opacity-88 brightness-100 saturate-110"
-              />
-              <div
-                className="absolute inset-x-0 top-0 h-32"
-                style={{ background: 'linear-gradient(to bottom, rgba(250,247,240,0.82), transparent)' }}
-              />
-              <div
-                className="absolute inset-x-0 bottom-0 h-32"
-                style={{ background: 'linear-gradient(to top, rgba(250,247,240,0.82), transparent)' }}
-              />
-            </div>
-          ))}
-        </div>
-        <div
-          className="absolute inset-0"
+          className="animate-champ-a will-change-transform absolute -top-24 -right-24 w-[55vw] h-[55vw] max-w-[780px] max-h-[780px] rounded-full opacity-70"
           style={{
             background:
-              'linear-gradient(95deg, rgba(250,247,240,0.82) 0%, rgba(250,247,240,0.34) 38%, rgba(250,247,240,0.05) 72%, rgba(250,247,240,0.18) 100%)',
+              'radial-gradient(circle, rgba(212,168,83,0.28) 0%, rgba(212,168,83,0.08) 45%, transparent 72%)',
+          }}
+        />
+        <div
+          className="animate-champ-b will-change-transform absolute -bottom-28 -left-24 w-[50vw] h-[50vw] max-w-[700px] max-h-[700px] rounded-full opacity-60"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(16,185,129,0.16) 0%, rgba(212,168,83,0.1) 48%, transparent 74%)',
           }}
         />
       </div>
 
-      {/* GPU-only Cursor Golden Aura Spotlight (translate3d, zero repaint) */}
+      {/* Fixed Lightweight Scroll-Linked Architectural Blueprint Grid */}
       <div
-        ref={mouseOrbRef}
-        className="fixed top-0 left-0 w-[480px] h-[480px] rounded-full pointer-events-none z-[1] will-change-transform"
+        ref={gridBgRef}
+        className="fixed -top-[88px] inset-x-0 -bottom-[88px] pointer-events-none z-0 opacity-55 will-change-transform"
         style={{
-          background:
-            'radial-gradient(circle, rgba(212,168,83,0.20) 0%, rgba(16,185,129,0.06) 45%, transparent 72%)',
+          backgroundImage:
+            'linear-gradient(to right, rgba(184,134,45,0.075) 1px, transparent 1px), linear-gradient(to bottom, rgba(184,134,45,0.075) 1px, transparent 1px)',
+          backgroundSize: '88px 88px',
         }}
       />
 
-      {/* Layer 1: Full-Page Fixed Scroll-Linked Three.js WebGL Canvas (Transparent Alpha) */}
+      {/* Hero Architectural Interior Backdrop (scoped to #home cleanly) */}
+      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        <img
+          src="/images/smr/hero-interior.jpg"
+          alt="SMR Modulars Luxury Interior"
+          className="w-full h-full object-cover opacity-88 brightness-100 saturate-110"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(95deg, rgba(250,247,240,0.82) 0%, rgba(250,247,240,0.34) 38%, rgba(250,247,240,0.05) 72%, rgba(250,247,240,0.22) 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-28"
+          style={{ background: 'linear-gradient(to top, rgba(250,247,240,0.96), transparent)' }}
+        />
+      </div>
+
+      {/* Interactive Three.js WebGL Canvas (scoped to #home, auto-pauses when scrolled down) */}
       <canvas
         ref={canvasRef}
         id="webgl-canvas"
-        className={`fixed inset-0 w-full h-full block z-[1] ${
+        className={`absolute inset-0 w-full h-full block z-[1] ${
           scrolledPastHero ? 'pointer-events-none' : 'cursor-grab active:cursor-grabbing'
         }`}
       />
@@ -1259,34 +1215,9 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
         <img
           src="/images/smr/hero-interior.jpg"
           alt="SMR Modulars Luxury Interior"
-          className="fixed inset-0 w-full h-full object-cover opacity-70 z-0 pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover opacity-75 z-0 pointer-events-none"
         />
       )}
-
-      {/* Fixed Scroll-Linked Architectural Blueprint Grid & Depth Wash */}
-      <div
-        ref={gridBgRef}
-        className="fixed -top-[88px] inset-x-0 -bottom-[88px] pointer-events-none z-[1] opacity-60 will-change-transform"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(184,134,45,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(184,134,45,0.08) 1px, transparent 1px)',
-          backgroundSize: '88px 88px',
-        }}
-      />
-      <div
-        ref={scrollOrbRef}
-        className="fixed -top-[20vh] inset-x-0 h-[180vh] pointer-events-none z-[1]"
-        style={{
-          background:
-            'radial-gradient(circle at 75% 22%, rgba(212,168,83,0.18) 0%, transparent 38%), radial-gradient(circle at 22% 58%, rgba(16,185,129,0.1) 0%, transparent 38%), radial-gradient(circle at 72% 85%, rgba(212,168,83,0.16) 0%, transparent 40%)',
-        }}
-      />
-
-      {/* Radial Depth Vignette */}
-      <div
-        className="fixed inset-0 pointer-events-none z-[1]"
-        style={{ background: 'radial-gradient(circle at 60% 45%, transparent 45%, rgba(244,239,229,0.52) 100%)' }}
-      />
 
       {/* Floating Mode Navigation Pills (Top-Center below main header) */}
       <div className="absolute top-20 left-1/2 -translate-x-1/2 z-30 glass-pill rounded-full p-1 flex items-center gap-1 max-w-[95vw] overflow-x-auto">

@@ -29,8 +29,8 @@ export function Header({ onOpenQuote }: HeaderProps) {
     <header
       className={`fixed top-0 left-0 right-0 z-40 border-b border-gold/20 transition-all duration-300 ${
         scrolled
-          ? 'bg-[#FAF7F0]/96 backdrop-blur-xl shadow-soft'
-          : 'bg-[#FAF7F0]/90 backdrop-blur-xl'
+          ? 'bg-[#FAF7F0]/[0.97] shadow-soft'
+          : 'bg-[#FAF7F0]/[0.94]'
       }`}
     >
       <div className="container-max px-4 sm:px-8 py-3">
