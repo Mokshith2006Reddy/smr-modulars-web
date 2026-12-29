@@ -151,13 +151,15 @@ Client input:
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-background rounded-2xl border border-border shadow-elevated w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 bg-wood-dark text-cream">
+      <div className="glass-panel rounded-2xl border border-white/15 shadow-elevated w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 bg-white/[0.04] border-b border-white/10 text-foreground">
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-5 h-5 text-gold" />
             <div>
-              <h3 className="text-lg font-serif font-bold">SMR AI Interior Design Planner</h3>
-              <p className="text-xs text-cream/70">
+              <h3 className="text-lg font-serif font-bold text-white">
+                SMR AI Interior Design Planner
+              </h3>
+              <p className="text-xs text-muted-foreground">
                 Powered by Gemini &amp; SMR Wood Factory specifications
               </p>
             </div>
@@ -309,7 +311,7 @@ Client input:
                 <button
                   type="button"
                   onClick={() => onApplyRecommendationToQuote(`${roomType}: ${plan.headline}`)}
-                  className="px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 cursor-pointer"
+                  className="btn-accent px-4 py-2 rounded-md text-sm cursor-pointer"
                 >
                   Book Free Factory Quote
                 </button>

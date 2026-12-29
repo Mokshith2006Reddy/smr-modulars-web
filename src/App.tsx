@@ -149,7 +149,12 @@ export function App() {
       />
 
       <main>
-        <Hero onOpenAdvisor={() => setAdvisorOpen(true)} />
+        <Hero
+          onOpenAdvisor={() => setAdvisorOpen(true)}
+          onOpenQuote={(defaultInterest) =>
+            setQuoteModalState({ open: true, project: null, defaultInterest })
+          }
+        />
         <About />
         <WhyUs
           services={services}

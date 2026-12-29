@@ -96,13 +96,13 @@ export function QuoteModal({ open, project, defaultInterest, onClose }: QuoteMod
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-background rounded-2xl border border-border shadow-elevated w-full max-w-lg overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 bg-primary text-primary-foreground">
+      <div className="glass-panel rounded-2xl border border-gold/25 shadow-elevated w-full max-w-lg overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 bg-white/[0.04] border-b border-white/10">
           <div>
             <p className="text-xs uppercase tracking-wider text-gold font-semibold">
-              Free Consultation
+              Free Consultation &amp; Factory Quote
             </p>
-            <h3 className="text-xl font-serif font-bold">
+            <h3 className="text-xl font-serif font-bold text-white">
               {project ? `Quote: ${project.project_name}` : 'Get Your Custom Quote'}
             </h3>
           </div>
@@ -110,7 +110,7 @@ export function QuoteModal({ open, project, defaultInterest, onClose }: QuoteMod
             type="button"
             onClick={onClose}
             aria-label="Close quote modal"
-            className="p-1.5 rounded-full hover:bg-white/15 transition-colors cursor-pointer"
+            className="p-1.5 rounded-full text-foreground/80 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

@@ -1,179 +1,1384 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { ArrowDown, Layers, Compass, Sparkles, X } from 'lucide-react';
 
 interface HeroProps {
   onOpenAdvisor: () => void;
+  onOpenQuote?: (defaultInterest?: string) => void;
 }
 
-const HERO_SCENES = [
+type StudioMode = 'explorer' | 'tour' | 'layers';
+type LightingMood = 'golden' | 'daylight' | 'evening';
+
+interface ZoneLayout {
+  name: string;
+  meta: string;
+  price: string;
+  specs: string;
+}
+
+interface ZoneData {
+  id: number;
+  code: string;
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  badgePrice: string;
+  area: string;
+  finishHighlight: string;
+  delivery: string;
+  camPos: [number, number, number];
+  camTarget: [number, number, number];
+  worldPos: [number, number, number];
+  layouts: ZoneLayout[];
+}
+
+const ZONES_DATA: ZoneData[] = [
   {
-    src: '/images/smr/hero-interior.jpg',
-    label: 'Bespoke Living Space',
-    caption: 'Warm architectural oak & lighting',
+    id: 0,
+    code: 'ZONE 01',
+    title: 'MODULAR KITCHENS (FACTORY DIRECT)',
+    shortTitle: 'Modular Kitchens',
+    subtitle: 'BWR / Pure Gurjan Ply • Wired, Acrylic & Tandem',
+    badgePrice: '₹1,350+/sqft',
+    area: 'Official Rate Card',
+    finishHighlight: 'Statuario Quartz • 10-Yr Warranty Baskets',
+    delivery: '10-Yr Assurance',
+    camPos: [-4.2, 3.3, 5.4],
+    camTarget: [-3.8, 1.1, 0.2],
+    worldPos: [-3.8, 1.8, 0.2],
+    layouts: [
+      {
+        name: 'Tandem Baskets + Acrylic Finish',
+        meta: 'Pure Gurjan / BWR • Heavy-Duty Tandem',
+        price: '₹1,700 / sq.ft',
+        specs: 'BWR/Pure Gurjan carcass with Tandem smooth-glide drawers, acrylic laminates, soft-close hinges, and 10-year warranty baskets.',
+      },
+      {
+        name: 'Acrylic Laminate Modular Suite',
+        meta: 'BWR Gurjan Ply • Soft-Close Channels',
+        price: '₹1,550 / sq.ft',
+        specs: 'High-gloss UV-resistant acrylic kitchen shutters paired with triple pullout, cutlery, cup & saucer stainless baskets.',
+      },
+      {
+        name: 'Wired Baskets + 1MM Glossy Mica',
+        meta: 'BWR Plywood • Essential Modular',
+        price: '₹1,350 / sq.ft',
+        specs: '1MM glossy mica laminate kitchen with BWR waterproof plywood and durable cutlery, plain, and partition wire baskets.',
+      },
+    ],
   },
   {
-    src: '/images/smr/kitchen-1.jpg',
-    label: 'Modern Modular Kitchen',
-    caption: 'BWP Marine Ply · Tandem & Acrylic',
+    id: 1,
+    code: 'ZONE 02',
+    title: 'WARDROBES, TV UNITS & STUDY',
+    shortTitle: 'Wardrobes & TV',
+    subtitle: 'MR Grade · BWR Gurjan · Pure Neem BWP',
+    badgePrice: '₹1,100+/sqft',
+    area: 'Option 01–03',
+    finishHighlight: '19mm Mysore Ply • Soft-Close Hinges',
+    delivery: 'Own Factory',
+    camPos: [0.4, 3.2, 5.6],
+    camTarget: [0.2, 1.2, -0.2],
+    worldPos: [0.2, 1.8, -0.2],
+    layouts: [
+      {
+        name: 'Option 03: Pure BWP Gurjan / Pure Neem',
+        meta: 'Boiling-Water-Proof • 0.8mm Fabric Mica',
+        price: '₹1,350 – ₹1,450 / sq.ft',
+        specs: 'Pure BWP Gurjan plywood (₹1,350/sqft) or BWP with Pure Neem Gurjan Ply (₹1,450/sqft) with 10 years written plywood assurance.',
+      },
+      {
+        name: 'Option 02: BWR Gurjan Plus',
+        meta: '1MM Color Mica Outside • Soft Closer',
+        price: '₹1,250 / sq.ft',
+        specs: 'BWR Grade plywood from our Mysore unit with 0.8mm fabric inside, 1MM color mica outside, and soft-close box hinges & drawer channels.',
+      },
+      {
+        name: 'Option 01: MR Grade Essential',
+        meta: '19mm MR Plywood • Budget Friendly',
+        price: '₹1,100 / sq.ft',
+        specs: '19mm MR grade plywood for wardrobes, TV cabinets & study units with 1MM color laminate exterior and soft-closer hinges.',
+      },
+    ],
   },
   {
-    src: '/images/smr/wardrobe-1.jpg',
-    label: 'Floor-to-Ceiling Wardrobes',
-    caption: 'Soft-close & Motion LED Interiors',
-  },
-  {
-    src: '/images/smr/bedroom-1.jpg',
-    label: 'Master Bedroom Suite',
-    caption: 'Custom Headboards & Study Units',
-  },
-  {
-    src: '/images/smr/tv-unit-1.jpg',
-    label: 'Floating TV & POP Design',
-    caption: 'Fluted Wood & Warm Cove Glow',
+    id: 2,
+    code: 'ZONE 03',
+    title: 'LIVING ROOMS, POP CEILING & FULL HOME',
+    shortTitle: 'Living & POP Suites',
+    subtitle: 'Registered Architects • Fluted Louvers & Cove LED',
+    badgePrice: '50+ Projects',
+    area: 'Pan-India',
+    finishHighlight: 'Fluted Timber • POP Ceiling • Turnkey',
+    delivery: '15+ Yrs Exp',
+    camPos: [4.5, 3.2, 5.4],
+    camTarget: [4.1, 1.1, 0.2],
+    worldPos: [4.1, 1.8, 0.2],
+    layouts: [
+      {
+        name: 'Turnkey 3BHK Living, POP & TV Suite',
+        meta: 'Architect-Planned • Mysore Factory Finish',
+        price: 'Custom Quote',
+        specs: 'Fluted timber entertainment wall, multi-level POP false ceiling with 3000K recessed cove glow, floating console & living storage.',
+      },
+      {
+        name: 'Master Bedroom & Study Ensemble',
+        meta: 'Upholstered Headboard • Wardrobe',
+        price: 'From ₹1,100 / sq.ft',
+        specs: 'Integrated wardrobe, study unit, floating side tables, and acoustic paneling crafted to millimeter tolerances.',
+      },
+      {
+        name: 'Designer HDHMR Bathroom Vanities',
+        meta: 'Moisture Resistant • Backlit Mirrors',
+        price: 'Custom Quote',
+        specs: 'Floating wood-finish vanity drawers topped with quartz/stone counters and concealed mirror storage.',
+      },
+    ],
   },
 ];
 
-export function Hero({ onOpenAdvisor }: HeroProps) {
-  const [sceneIdx, setSceneIdx] = useState(0);
+const TOUR_ROOMS = [
+  {
+    name: 'Modular Kitchen Showroom',
+    hotspots: [
+      {
+        pos: [0, 1.05, -2.5] as [number, number, number],
+        tag: 'COUNTERTOP & CARCASS',
+        title: 'BWR / Pure Gurjan + Quartz',
+        desc: 'Water-resistant kitchen structure built at our own Mysore unit with seamless quartz counter and 10-year written assurance.',
+      },
+      {
+        pos: [-2.3, 2.2, -3.5] as [number, number, number],
+        tag: 'LAMINATE FINISH',
+        title: 'Acrylic & 1MM Glossy Mica',
+        desc: 'Available in Wired Glossy (₹1,350/sqft), Acrylic Laminate (₹1,550/sqft), and Tandem Acrylic (₹1,700/sqft).',
+      },
+      {
+        pos: [2.2, 0.85, -3.4] as [number, number, number],
+        tag: 'BASKETS & HARDWARE',
+        title: '10-Yr Warranty Baskets & Hinges',
+        desc: 'Cutlery, cup & saucer, plate pullouts, and soft-close Tandem channels covered by a 10-year basket warranty.',
+      },
+    ],
+  },
+  {
+    name: 'Walk-In & Sliding Wardrobe Suite',
+    hotspots: [
+      {
+        pos: [-2.5, 2.0, -3.2] as [number, number, number],
+        tag: 'SHUTTER FINISH',
+        title: '1MM Color Mica & Fabric Interior',
+        desc: '1MM outer color laminate paired with 0.8mm fabric laminate inside and bronze glass options.',
+      },
+      {
+        pos: [0, 1.0, -2.1] as [number, number, number],
+        tag: 'MODULAR ISLAND',
+        title: 'Soft-Close Dresser & Organizers',
+        desc: 'Dedicated jewelry drawers, trouser pullouts, and smooth soft-close box hinges.',
+      },
+      {
+        pos: [2.5, 1.8, -3.0] as [number, number, number],
+        tag: 'PLYWOOD CORE',
+        title: 'Mysore Own Factory Plywood',
+        desc: 'Technology equal to Century — we supply ply to Austin & Century, backed by 10-year written assurance.',
+      },
+    ],
+  },
+  {
+    name: 'Living Room, TV Unit & POP Ceiling',
+    hotspots: [
+      {
+        pos: [0, 1.85, -3.8] as [number, number, number],
+        tag: 'FEATURE WALL',
+        title: 'Marble & Laminate Entertainment Wall',
+        desc: 'Full-height designer TV panel with concealed wiring ducts and warm cove LED backlights.',
+      },
+      {
+        pos: [-2.8, 1.9, -3.6] as [number, number, number],
+        tag: 'WOOD LOUVERS',
+        title: 'Factory Edge-Banded Fluted Timber',
+        desc: 'Precision-finished vertical timber flutes custom fitted by certified and registered architects.',
+      },
+      {
+        pos: [0, 0.65, -3.5] as [number, number, number],
+        tag: 'CEILING & LIGHTING',
+        title: 'Sculpted POP Ceiling + Console',
+        desc: 'Multi-level Plaster of Paris ceiling with 3000K architectural lighting and floating media credenza.',
+      },
+    ],
+  },
+];
+
+const LAYER_ITEMS = [
+  {
+    tag: '01 / Surface Finish',
+    title: 'Acrylic & 1MM Mica Laminates',
+  },
+  {
+    tag: '02 / Inner Lining',
+    title: '0.8mm Fabric Laminate & PUR Edge Sealing',
+  },
+  {
+    tag: '03 / Mysore Factory Core',
+    title: 'Pure BWP Gurjan / Pure Neem Plywood',
+  },
+  {
+    tag: '04 / Soft-Close Hardware',
+    title: 'Tandem Baskets & Box Hinges (10-Yr Warranty)',
+  },
+];
+
+function createMarbleTexture(baseHex = '#ECEAE4', veinHex = '#9E9A90') {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = veinHex;
+    for (let i = 0; i < 18; i++) {
+      ctx.beginPath();
+      ctx.lineWidth = Math.random() * 2.5 + 0.5;
+      ctx.globalAlpha = Math.random() * 0.25 + 0.08;
+      let x = Math.random() * 512;
+      let y = 0;
+      ctx.moveTo(x, y);
+      for (let s = 0; s < 10; s++) {
+        x += (Math.random() - 0.5) * 90;
+        y += 55;
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+function createWoodPlyTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#5C3D28';
+    ctx.fillRect(0, 0, 512, 256);
+    for (let y = 0; y < 256; y += 6) {
+      ctx.fillStyle = y % 12 === 0 ? 'rgba(212,168,83,0.16)' : 'rgba(20,10,5,0.22)';
+      ctx.fillRect(0, y, 512, 3);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hotspotRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const hoverCardRef = useRef<HTMLDivElement>(null);
+
+  const [mode, setMode] = useState<StudioMode>('explorer');
+  const [activeZoneIndex, setActiveZoneIndex] = useState<number | null>(null);
+  const [hoveredZoneIndex, setHoveredZoneIndex] = useState<number | null>(null);
+  const [activeLayoutIndex, setActiveLayoutIndex] = useState<number>(0);
+  const [tourRoom, setTourRoom] = useState<number>(0);
+  const [lightingMood, setLightingMood] = useState<LightingMood>('golden');
+  const [explodePct, setExplodePct] = useState<number>(75);
+  const [selectedLayerIdx, setSelectedLayerIdx] = useState<number>(0);
+  const [activeHotspotIdx, setActiveHotspotIdx] = useState<number | null>(null);
+  const [hotspotAnchor, setHotspotAnchor] = useState<{ left: number; top: number }>({ left: 100, top: 150 });
+  const [webglReady, setWebglReady] = useState<boolean>(true);
+
+  const stateRef = useRef({
+    mode: 'explorer' as StudioMode,
+    activeZoneIndex: null as number | null,
+    hoveredZoneIndex: null as number | null,
+    tourRoom: 0,
+    explodeFactor: 0.75,
+    selectedLayerIdx: 0,
+  });
+
+  stateRef.current = {
+    mode,
+    activeZoneIndex,
+    hoveredZoneIndex,
+    tourRoom,
+    explodeFactor: explodePct / 100,
+    selectedLayerIdx,
+  };
+
+  const lightsRef = useRef<{
+    tourAmbient?: THREE.AmbientLight;
+    tourSun?: THREE.DirectionalLight;
+    tourWarm?: THREE.PointLight;
+    tourRoomGroups: THREE.Group[];
+    explorerGroup?: THREE.Group;
+    tourGroup?: THREE.Group;
+    layersGroup?: THREE.Group;
+    layerMeshes: THREE.Mesh[];
+    targetCamPos: THREE.Vector3;
+    targetLookAt: THREE.Vector3;
+    targetTourLon: number;
+    targetTourLat: number;
+    tourLon: number;
+    tourLat: number;
+    camera?: THREE.PerspectiveCamera;
+  }>({
+    tourRoomGroups: [],
+    layerMeshes: [],
+    targetCamPos: new THREE.Vector3(0, 4.6, 11.2),
+    targetLookAt: new THREE.Vector3(0, 1.1, 0),
+    targetTourLon: 0,
+    targetTourLat: 0,
+    tourLon: 0,
+    tourLat: 0,
+  });
 
   useEffect(() => {
-    const id = window.setInterval(() => {
-      setSceneIdx((prev) => (prev + 1) % HERO_SCENES.length);
-    }, 5500);
-    return () => window.clearInterval(id);
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    } catch {
+      setWebglReady(false);
+      return;
+    }
+
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || window.innerHeight;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x06080c);
+    scene.fog = new THREE.FogExp2(0x06080c, 0.028);
+
+    const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+    camera.position.set(0, 4.6, 11.2);
+    lightsRef.current.camera = camera;
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const marbleTex = createMarbleTexture('#141820', '#2E3545');
+    const whiteMarbleTex = createMarbleTexture('#EDEAE2', '#B5AFA2');
+    const darkFloorTex = createMarbleTexture('#161A22', '#262D3B');
+    const woodTex = createWoodPlyTexture();
+
+    const matteDarkMat = new THREE.MeshStandardMaterial({ color: 0x181d26, roughness: 0.55, metalness: 0.25 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4a853, roughness: 0.25, metalness: 0.85 });
+    const ledMat = new THREE.MeshBasicMaterial({ color: 0xffd27d });
+    const marbleTopMat = new THREE.MeshStandardMaterial({ map: whiteMarbleTex, roughness: 0.2, metalness: 0.1 });
+    const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.55 });
+    const bronzeGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x4a3728,
+      transparent: true,
+      opacity: 0.48,
+      roughness: 0.15,
+      metalness: 0.3,
+    });
+
+    // --- 1. Explorer Scene ---
+    const explorerGroup = new THREE.Group();
+    scene.add(explorerGroup);
+    lightsRef.current.explorerGroup = explorerGroup;
+
+    explorerGroup.add(new THREE.AmbientLight(0xb8c7df, 0.85));
+    const dirLight = new THREE.DirectionalLight(0xffe8c2, 1.35);
+    dirLight.position.set(8, 12, 8);
+    explorerGroup.add(dirLight);
+    const fillLight = new THREE.PointLight(0xd4a853, 1.1, 24);
+    fillLight.position.set(1.5, 4.2, 4.8);
+    explorerGroup.add(fillLight);
+
+    const plinth = new THREE.Mesh(
+      new THREE.BoxGeometry(13.2, 0.35, 5.2),
+      new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.25, metalness: 0.3 })
+    );
+    plinth.position.set(0, -0.18, 0);
+    explorerGroup.add(plinth);
+
+    const plinthEdge = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(13.24, 0.37, 5.24)),
+      new THREE.LineBasicMaterial({ color: 0xd4a853, transparent: true, opacity: 0.45 })
+    );
+    plinthEdge.position.copy(plinth.position);
+    explorerGroup.add(plinthEdge);
+
+    const backWall = new THREE.Mesh(
+      new THREE.BoxGeometry(13.0, 3.2, 0.18),
+      new THREE.MeshStandardMaterial({ color: 0x0e121a, roughness: 0.75, metalness: 0.15 })
+    );
+    backWall.position.set(0, 1.6, -2.35);
+    explorerGroup.add(backWall);
+
+    [-1.95, 2.05].forEach((x) => {
+      const div = new THREE.Mesh(
+        new THREE.BoxGeometry(0.12, 3.0, 4.4),
+        new THREE.MeshStandardMaterial({ color: 0x131822, roughness: 0.6, metalness: 0.2 })
+      );
+      div.position.set(x, 1.5, -0.1);
+      explorerGroup.add(div);
+    });
+
+    // Zone 0 Kitchen
+    const kitchenGrp = new THREE.Group();
+    kitchenGrp.position.set(-4.0, 0, 0);
+    explorerGroup.add(kitchenGrp);
+    const kBase = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.85, 0.75), matteDarkMat);
+    kBase.position.set(0, 0.425, -1.85);
+    kitchenGrp.add(kBase);
+    const kTop = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.08, 0.8), marbleTopMat);
+    kTop.position.set(0, 0.88, -1.85);
+    kitchenGrp.add(kTop);
+    const kUpper = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.9, 0.45), matteDarkMat);
+    kUpper.position.set(0, 2.15, -2.0);
+    kitchenGrp.add(kUpper);
+    const kLed = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.04, 0.05), ledMat);
+    kLed.position.set(0, 1.68, -1.9);
+    kitchenGrp.add(kLed);
+    const islandBase = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.85, 1.0), matteDarkMat);
+    islandBase.position.set(0, 0.425, 0.35);
+    kitchenGrp.add(islandBase);
+    const islandTop = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.09, 1.12), marbleTopMat);
+    islandTop.position.set(0, 0.89, 0.35);
+    kitchenGrp.add(islandTop);
+    const pendant = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 0.08), goldMat);
+    pendant.position.set(0, 2.55, 0.35);
+    kitchenGrp.add(pendant);
+
+    // Zone 1 Wardrobes
+    const wardGrp = new THREE.Group();
+    wardGrp.position.set(0.05, 0, 0);
+    explorerGroup.add(wardGrp);
+    const wCarcass = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.7, 0.65), matteDarkMat);
+    wCarcass.position.set(0, 1.35, -1.9);
+    wardGrp.add(wCarcass);
+    for (let i = -1.2; i <= 1.2; i += 0.8) {
+      const glassDoor = new THREE.Mesh(new THREE.BoxGeometry(0.74, 2.55, 0.04), bronzeGlassMat);
+      glassDoor.position.set(i, 1.35, -1.55);
+      wardGrp.add(glassDoor);
+      const vLed = new THREE.Mesh(new THREE.BoxGeometry(0.025, 2.45, 0.025), ledMat);
+      vLed.position.set(i - 0.35, 1.35, -1.62);
+      wardGrp.add(vLed);
+    }
+    const jIsland = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.82, 0.85), matteDarkMat);
+    jIsland.position.set(0, 0.41, 0.3);
+    wardGrp.add(jIsland);
+    const jTop = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.06, 0.88), goldMat);
+    jTop.position.set(0, 0.84, 0.3);
+    wardGrp.add(jTop);
+
+    // Zone 2 Living & TV
+    const livingGrp = new THREE.Group();
+    livingGrp.position.set(4.1, 0, 0);
+    explorerGroup.add(livingGrp);
+    const tvMarble = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.5, 0.08), marbleTopMat);
+    tvMarble.position.set(0, 1.45, -2.2);
+    livingGrp.add(tvMarble);
+    for (let s = 0; s < 5; s++) {
+      const slatL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.6, 0.12), woodMat);
+      slatL.position.set(-1.6 + s * 0.13, 1.45, -2.18);
+      livingGrp.add(slatL);
+      const slatR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.6, 0.12), woodMat);
+      slatR.position.set(1.15 + s * 0.13, 1.45, -2.18);
+      livingGrp.add(slatR);
+    }
+    const tvScreen = new THREE.Mesh(
+      new THREE.BoxGeometry(1.55, 0.88, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x05070a, roughness: 0.1, metalness: 0.8 })
+    );
+    tvScreen.position.set(0, 1.55, -2.12);
+    livingGrp.add(tvScreen);
+    const consoleUnit = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 0.5), matteDarkMat);
+    consoleUnit.position.set(0, 0.45, -1.95);
+    livingGrp.add(consoleUnit);
+    const consoleLed = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.03, 0.04), ledMat);
+    consoleLed.position.set(0, 0.26, -1.9);
+    livingGrp.add(consoleLed);
+    const sofaMat = new THREE.MeshStandardMaterial({ color: 0x262b36, roughness: 0.85 });
+    const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.45, 0.9), sofaMat);
+    sofaBase.position.set(0, 0.225, 1.15);
+    livingGrp.add(sofaBase);
+    const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.65, 0.22), sofaMat);
+    sofaBack.position.set(0, 0.55, 1.5);
+    livingGrp.add(sofaBack);
+    const coffeeTable = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.28, 0.6), marbleTopMat);
+    coffeeTable.position.set(0, 0.14, 0.15);
+    livingGrp.add(coffeeTable);
+
+    const zoneSpotlights: THREE.PointLight[] = [];
+    const zoneHighlightFrames: THREE.LineSegments[] = [];
+    [-4.0, 0.05, 4.1].forEach((zx) => {
+      const spot = new THREE.PointLight(0xffd27d, 1.15, 7.5);
+      spot.position.set(zx, 2.8, 0.5);
+      explorerGroup.add(spot);
+      zoneSpotlights.push(spot);
+
+      const frame = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(3.8, 0.04, 4.6)),
+        new THREE.LineBasicMaterial({ color: 0xd4a853, transparent: true, opacity: 0 })
+      );
+      frame.position.set(zx, 0.02, 0);
+      explorerGroup.add(frame);
+      zoneHighlightFrames.push(frame);
+    });
+
+    const pCount = 140;
+    const pGeo = new THREE.BufferGeometry();
+    const pPos = new Float32Array(pCount * 3);
+    for (let i = 0; i < pCount; i++) {
+      pPos[i * 3] = (Math.random() - 0.5) * 18;
+      pPos[i * 3 + 1] = Math.random() * 6;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 10;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const dustParticles = new THREE.Points(
+      pGeo,
+      new THREE.PointsMaterial({ color: 0xd4a853, size: 0.045, transparent: true, opacity: 0.45 })
+    );
+    explorerGroup.add(dustParticles);
+
+    // --- 2. 360° Interior Tour Scene ---
+    const tourGroup = new THREE.Group();
+    tourGroup.visible = false;
+    scene.add(tourGroup);
+    lightsRef.current.tourGroup = tourGroup;
+
+    const tourAmbient = new THREE.AmbientLight(0xffe0b2, 0.65);
+    tourGroup.add(tourAmbient);
+    lightsRef.current.tourAmbient = tourAmbient;
+
+    const tourSun = new THREE.DirectionalLight(0xff9e44, 1.35);
+    tourSun.position.set(5, 6, 4);
+    tourGroup.add(tourSun);
+    lightsRef.current.tourSun = tourSun;
+
+    const tourWarm = new THREE.PointLight(0xffd27d, 1.4, 14);
+    tourWarm.position.set(0, 2.8, -1.5);
+    tourGroup.add(tourWarm);
+    lightsRef.current.tourWarm = tourWarm;
+
+    const floorMat = new THREE.MeshStandardMaterial({ map: darkFloorTex, roughness: 0.28, metalness: 0.2 });
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x11151e, roughness: 0.8 });
+
+    function createRoomShell() {
+      const g = new THREE.Group();
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      g.add(floor);
+      const ceil = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), wallMat);
+      ceil.rotation.x = Math.PI / 2;
+      ceil.position.y = 3.6;
+      g.add(ceil);
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(10, 3.6), wallMat);
+      back.position.set(0, 1.8, -4.5);
+      g.add(back);
+      const left = new THREE.Mesh(new THREE.PlaneGeometry(10, 3.6), wallMat);
+      left.rotation.y = Math.PI / 2;
+      left.position.set(-4.5, 1.8, 0);
+      g.add(left);
+      const right = new THREE.Mesh(new THREE.PlaneGeometry(10, 3.6), wallMat);
+      right.rotation.y = -Math.PI / 2;
+      right.position.set(4.5, 1.8, 0);
+      g.add(right);
+      const windowGlow = new THREE.Mesh(
+        new THREE.PlaneGeometry(9.2, 3.2),
+        new THREE.MeshBasicMaterial({ color: 0x1e293b })
+      );
+      windowGlow.rotation.y = Math.PI;
+      windowGlow.position.set(0, 1.8, 4.5);
+      g.add(windowGlow);
+      const cove = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(8.2, 0.05, 8.2)),
+        new THREE.LineBasicMaterial({ color: 0xffd27d })
+      );
+      cove.position.y = 3.52;
+      g.add(cove);
+      return g;
+    }
+
+    const r0 = createRoomShell();
+    const r0Base = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.9, 0.9), matteDarkMat);
+    r0Base.position.set(0, 0.45, -3.9);
+    r0.add(r0Base);
+    const r0Top = new THREE.Mesh(new THREE.BoxGeometry(7.3, 0.08, 0.95), marbleTopMat);
+    r0Top.position.set(0, 0.94, -3.9);
+    r0.add(r0Top);
+    const r0Upper = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.0, 0.55), matteDarkMat);
+    r0Upper.position.set(0, 2.45, -4.1);
+    r0.add(r0Upper);
+    const r0Led = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.05, 0.06), ledMat);
+    r0Led.position.set(0, 1.92, -3.95);
+    r0.add(r0Led);
+    const r0Island = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.92, 1.2), matteDarkMat);
+    r0Island.position.set(0, 0.46, -2.1);
+    r0.add(r0Island);
+    const r0IslandTop = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.1, 1.32), marbleTopMat);
+    r0IslandTop.position.set(0, 0.97, -2.1);
+    r0.add(r0IslandTop);
+
+    const r1 = createRoomShell();
+    for (let x = -3.0; x <= 3.0; x += 1.5) {
+      const unit = new THREE.Mesh(new THREE.BoxGeometry(1.42, 3.1, 0.75), matteDarkMat);
+      unit.position.set(x, 1.55, -3.9);
+      r1.add(unit);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.36, 2.95, 0.05), bronzeGlassMat);
+      door.position.set(x, 1.55, -3.5);
+      r1.add(door);
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.9, 0.04), ledMat);
+      strip.position.set(x - 0.65, 1.55, -3.55);
+      r1.add(strip);
+    }
+    const r1Island = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 1.1), matteDarkMat);
+    r1Island.position.set(0, 0.45, -1.9);
+    r1.add(r1Island);
+    const r1Top = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.08, 1.16), goldMat);
+    r1Top.position.set(0, 0.94, -1.9);
+    r1.add(r1Top);
+    r1.visible = false;
+
+    const r2 = createRoomShell();
+    const r2Marble = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.2, 0.12), marbleTopMat);
+    r2Marble.position.set(0, 1.7, -4.35);
+    r2.add(r2Marble);
+    for (let i = 0; i < 8; i++) {
+      const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.3, 0.16), woodMat);
+      l1.position.set(-3.8 + i * 0.22, 1.7, -4.3);
+      r2.add(l1);
+      const l2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.3, 0.16), woodMat);
+      l2.position.set(2.2 + i * 0.22, 1.7, -4.3);
+      r2.add(l2);
+    }
+    const r2TV = new THREE.Mesh(
+      new THREE.BoxGeometry(2.4, 1.35, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0x05070a, roughness: 0.1, metalness: 0.85 })
+    );
+    r2TV.position.set(0, 1.85, -4.22);
+    r2.add(r2TV);
+    const r2Console = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.45, 0.65), matteDarkMat);
+    r2Console.position.set(0, 0.55, -3.95);
+    r2.add(r2Console);
+    const r2Led = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.04, 0.05), ledMat);
+    r2Led.position.set(0, 0.3, -3.85);
+    r2.add(r2Led);
+    r2.visible = false;
+
+    lightsRef.current.tourRoomGroups = [r0, r1, r2];
+    tourGroup.add(r0, r1, r2);
+
+    // --- 3. Material Layers Scene ---
+    const layersGroup = new THREE.Group();
+    layersGroup.position.set(1.6, 0.2, 0);
+    layersGroup.visible = false;
+    scene.add(layersGroup);
+    lightsRef.current.layersGroup = layersGroup;
+
+    layersGroup.add(new THREE.AmbientLight(0x94a3b8, 0.65));
+    const lKey = new THREE.DirectionalLight(0xffe4b5, 1.2);
+    lKey.position.set(5, 8, 6);
+    layersGroup.add(lKey);
+    const lRim = new THREE.PointLight(0xd4a853, 1.4, 15);
+    lRim.position.set(-4, 2, 4);
+    layersGroup.add(lRim);
+
+    const layerSpecs = [
+      { y: 1.5, h: 0.14, color: 0x181e29, metalness: 0.2, roughness: 0.35 },
+      { y: 0.5, h: 0.1, color: 0xd4a853, metalness: 0.85, roughness: 0.2 },
+      { y: -0.5, h: 0.34, map: woodTex, metalness: 0.05, roughness: 0.65 },
+      { y: -1.5, h: 0.18, color: 0x64748b, metalness: 0.9, roughness: 0.25 },
+    ];
+    const layerMeshes: THREE.Mesh[] = [];
+    layerSpecs.forEach((spec, idx) => {
+      const mat = new THREE.MeshStandardMaterial({
+        color: spec.color ?? 0xffffff,
+        map: spec.map ?? null,
+        metalness: spec.metalness,
+        roughness: spec.roughness,
+      });
+      const geo = idx === 3 ? new THREE.BoxGeometry(2.8, spec.h, 2.2) : new THREE.BoxGeometry(3.4, spec.h, 2.6);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.userData.baseY = spec.y;
+      const edge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geo),
+        new THREE.LineBasicMaterial({ color: 0xd4a853, transparent: true, opacity: idx === 0 ? 0.9 : 0.25 })
+      );
+      mesh.add(edge);
+      mesh.userData.edge = edge;
+      layersGroup.add(mesh);
+      layerMeshes.push(mesh);
+    });
+    lightsRef.current.layerMeshes = layerMeshes;
+
+    const currentLookAt = new THREE.Vector3(0, 1.1, 0);
+    const mouseNDC = { x: 0, y: 0 };
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+
+    const handleResize = () => {
+      if (!container) return;
+      const nw = container.clientWidth || window.innerWidth;
+      const nh = container.clientHeight || window.innerHeight;
+      camera.aspect = nw / nh;
+      camera.updateProjectionMatrix();
+      renderer.setSize(nw, nh);
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      const rect = container.getBoundingClientRect();
+      mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      if (isDragging && stateRef.current.mode === 'tour') {
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        lightsRef.current.targetTourLon -= dx * 0.22;
+        lightsRef.current.targetTourLat = Math.max(-35, Math.min(35, lightsRef.current.targetTourLat + dy * 0.18));
+        prevPointer = { x: e.clientX, y: e.clientY };
+      }
+    };
+
+    const onMouseDown = (e: MouseEvent) => {
+      isDragging = true;
+      prevPointer = { x: e.clientX, y: e.clientY };
+      if (stateRef.current.mode === 'tour') setActiveHotspotIdx(null);
+    };
+
+    const onMouseUp = () => {
+      isDragging = false;
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        isDragging = true;
+        prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        if (stateRef.current.mode === 'tour') setActiveHotspotIdx(null);
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (isDragging && e.touches.length === 1 && stateRef.current.mode === 'tour') {
+        const dx = e.touches[0].clientX - prevPointer.x;
+        const dy = e.touches[0].clientY - prevPointer.y;
+        lightsRef.current.targetTourLon -= dx * 0.28;
+        lightsRef.current.targetTourLat = Math.max(-35, Math.min(35, lightsRef.current.targetTourLat + dy * 0.22));
+        prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('mousemove', onMouseMove);
+    canvas.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mouseup', onMouseUp);
+    canvas.addEventListener('touchstart', onTouchStart, { passive: true });
+    canvas.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onMouseUp);
+
+    const clock = new THREE.Clock();
+    let rafId = 0;
+
+    const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      const st = stateRef.current;
+
+      if (st.mode === 'explorer') {
+        const px = st.activeZoneIndex === null ? mouseNDC.x * 0.65 : 0;
+        const py = st.activeZoneIndex === null ? mouseNDC.y * 0.35 : 0;
+        const desiredPos = lightsRef.current.targetCamPos.clone().add(new THREE.Vector3(px, py, 0));
+        camera.position.lerp(desiredPos, 0.055);
+        currentLookAt.lerp(lightsRef.current.targetLookAt, 0.06);
+        camera.lookAt(currentLookAt);
+
+        const focusIdx = st.activeZoneIndex !== null ? st.activeZoneIndex : st.hoveredZoneIndex;
+        zoneSpotlights.forEach((spot, i) => {
+          const targetInt = focusIdx === i ? 2.5 : focusIdx === null ? 1.15 : 0.45;
+          spot.intensity += (targetInt - spot.intensity) * 0.08;
+        });
+        zoneHighlightFrames.forEach((frame, i) => {
+          const mat = frame.material as THREE.LineBasicMaterial;
+          const targetOp = focusIdx === i ? 0.85 : 0;
+          mat.opacity += (targetOp - mat.opacity) * 0.1;
+        });
+        dustParticles.rotation.y = t * 0.03;
+
+        if (st.hoveredZoneIndex !== null && st.activeZoneIndex === null && hoverCardRef.current) {
+          const z = ZONES_DATA[st.hoveredZoneIndex];
+          const p = new THREE.Vector3(...z.worldPos).project(camera);
+          const cw = container.clientWidth || window.innerWidth;
+          const ch = container.clientHeight || window.innerHeight;
+          const x = Math.min(Math.max(415, (p.x * 0.5 + 0.5) * cw - 120), cw - 280);
+          const y = Math.min(Math.max(120, (-p.y * 0.5 + 0.5) * ch - 70), ch - 190);
+          hoverCardRef.current.style.left = `${x}px`;
+          hoverCardRef.current.style.top = `${y}px`;
+        }
+      } else if (st.mode === 'tour') {
+        lightsRef.current.tourLon += (lightsRef.current.targetTourLon - lightsRef.current.tourLon) * 0.08;
+        lightsRef.current.tourLat += (lightsRef.current.targetTourLat - lightsRef.current.tourLat) * 0.08;
+        const phi = THREE.MathUtils.degToRad(90 - lightsRef.current.tourLat);
+        const theta = THREE.MathUtils.degToRad(lightsRef.current.tourLon - 90);
+        const lookTarget = new THREE.Vector3(
+          Math.sin(phi) * Math.cos(theta),
+          Math.cos(phi),
+          Math.sin(phi) * Math.sin(theta)
+        ).add(camera.position);
+        camera.lookAt(lookTarget);
+
+        const cw = container.clientWidth || window.innerWidth;
+        const ch = container.clientHeight || window.innerHeight;
+        const camDir = new THREE.Vector3();
+        camera.getWorldDirection(camDir);
+        TOUR_ROOMS[st.tourRoom].hotspots.forEach((hs, idx) => {
+          const el = hotspotRefs.current[idx];
+          if (!el) return;
+          const posV = new THREE.Vector3(...hs.pos);
+          const dot = camDir.dot(posV.clone().sub(camera.position).normalize());
+          if (dot <= 0.15) {
+            el.style.display = 'none';
+            return;
+          }
+          const proj = posV.project(camera);
+          el.style.display = 'flex';
+          el.style.left = `${(proj.x * 0.5 + 0.5) * cw}px`;
+          el.style.top = `${(-proj.y * 0.5 + 0.5) * ch}px`;
+        });
+      } else if (st.mode === 'layers') {
+        camera.position.lerp(lightsRef.current.targetCamPos, 0.06);
+        currentLookAt.lerp(lightsRef.current.targetLookAt, 0.06);
+        camera.lookAt(currentLookAt);
+        layersGroup.rotation.y = t * 0.25 + mouseNDC.x * 0.25;
+        layersGroup.rotation.x = 0.18 + mouseNDC.y * 0.08;
+        layerMeshes.forEach((m, i) => {
+          const targetY = m.userData.baseY * (0.25 + st.explodeFactor * 1.15);
+          m.position.y += (targetY - m.position.y) * 0.1;
+          const targetScale = i === st.selectedLayerIdx ? 1.05 : 1.0;
+          m.scale.x += (targetScale - m.scale.x) * 0.1;
+          m.scale.z += (targetScale - m.scale.z) * 0.1;
+        });
+      }
+
+      renderer.render(scene, camera);
+    };
+
+    animate();
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('mousemove', onMouseMove);
+      canvas.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
+      canvas.removeEventListener('touchstart', onTouchStart);
+      canvas.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onMouseUp);
+      renderer.dispose();
+    };
   }, []);
 
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+  const switchMode = (nextMode: StudioMode) => {
+    setMode(nextMode);
+    setActiveHotspotIdx(null);
+    const l = lightsRef.current;
+    if (l.explorerGroup && l.tourGroup && l.layersGroup) {
+      l.explorerGroup.visible = nextMode === 'explorer';
+      l.tourGroup.visible = nextMode === 'tour';
+      l.layersGroup.visible = nextMode === 'layers';
+    }
+    if (nextMode === 'explorer') {
+      closeZoneDrawer();
+    } else if (nextMode === 'tour') {
+      if (l.camera) l.camera.position.set(0, 1.65, 0);
+      l.targetTourLon = 0;
+      l.targetTourLat = 0;
+      l.tourLon = 0;
+      l.tourLat = 0;
+      l.tourRoomGroups.forEach((g, i) => (g.visible = i === tourRoom));
+    } else if (nextMode === 'layers') {
+      l.targetCamPos.set(0, 2.1, 7.6);
+      l.targetLookAt.set(0.6, 0, 0);
     }
   };
 
-  const activeScene = HERO_SCENES[sceneIdx];
+  const openZoneDrawer = (idx: number) => {
+    setActiveZoneIndex(idx);
+    setActiveLayoutIndex(0);
+    const z = ZONES_DATA[idx];
+    lightsRef.current.targetCamPos.set(...z.camPos);
+    lightsRef.current.targetLookAt.set(...z.camTarget);
+  };
+
+  const closeZoneDrawer = () => {
+    setActiveZoneIndex(null);
+    lightsRef.current.targetCamPos.set(0, 4.6, 11.2);
+    lightsRef.current.targetLookAt.set(0, 1.1, 0);
+  };
+
+  const selectTourRoom = (roomIdx: number) => {
+    setTourRoom(roomIdx);
+    setActiveHotspotIdx(null);
+    lightsRef.current.tourRoomGroups.forEach((g, i) => (g.visible = i === roomIdx));
+  };
+
+  const applyLightingMood = (m: LightingMood) => {
+    setLightingMood(m);
+    const { tourAmbient, tourSun, tourWarm } = lightsRef.current;
+    if (!tourAmbient || !tourSun || !tourWarm) return;
+    if (m === 'golden') {
+      tourAmbient.color.setHex(0xffe0b2);
+      tourAmbient.intensity = 0.65;
+      tourSun.color.setHex(0xff9e44);
+      tourSun.intensity = 1.35;
+      tourWarm.intensity = 1.4;
+    } else if (m === 'daylight') {
+      tourAmbient.color.setHex(0xf1f5f9);
+      tourAmbient.intensity = 1.05;
+      tourSun.color.setHex(0xffffff);
+      tourSun.intensity = 1.5;
+      tourWarm.intensity = 0.6;
+    } else {
+      tourAmbient.color.setHex(0x334155);
+      tourAmbient.intensity = 0.4;
+      tourSun.color.setHex(0x6366f1);
+      tourSun.intensity = 0.45;
+      tourWarm.intensity = 2.2;
+    }
+  };
+
+  const selectLayer = (idx: number) => {
+    setSelectedLayerIdx(idx);
+    lightsRef.current.layerMeshes.forEach((m, i) => {
+      const edge = m.userData.edge as THREE.LineSegments | undefined;
+      if (edge) {
+        (edge.material as THREE.LineBasicMaterial).opacity = i === idx ? 0.95 : 0.22;
+      }
+    });
+  };
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const activeZone = activeZoneIndex !== null ? ZONES_DATA[activeZoneIndex] : null;
+  const hoveredZone = hoveredZoneIndex !== null ? ZONES_DATA[hoveredZoneIndex] : null;
+  const activeLayout = activeZone ? activeZone.layouts[activeLayoutIndex] : null;
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center pt-20 overflow-hidden bg-wood-dark">
-      {/* Cinematic Multi-Scene Ken Burns Interior Background */}
-      <div className="absolute inset-0 z-0 overflow-hidden">
-        {HERO_SCENES.map((scene, idx) => (
-          <img
-            key={scene.src}
-            src={scene.src}
-            alt={scene.label}
-            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-out animate-ken-burns ${
-              idx === sceneIdx ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
-        ))}
+    <section
+      id="home"
+      ref={containerRef}
+      className="relative h-[100dvh] min-h-[700px] w-full overflow-hidden bg-obsidian select-none"
+    >
+      {/* Fullscreen Three.js WebGL Canvas */}
+      <canvas
+        ref={canvasRef}
+        id="webgl-canvas"
+        className="absolute inset-0 w-full h-full block z-0 cursor-grab active:cursor-grabbing"
+      />
+      {!webglReady && (
+        <img
+          src="/images/smr/hero-interior.jpg"
+          alt="SMR Modulars Luxury Interior"
+          className="absolute inset-0 w-full h-full object-cover opacity-50 z-0"
+        />
+      )}
 
-        {/* Crisp Directional Editorial Vignette: keeps text high-contrast on left while letting real photography glow on right */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(100deg, hsl(25 52% 10% / 0.90) 0%, hsl(25 46% 14% / 0.72) 44%, hsl(25 38% 14% / 0.28) 78%, hsl(25 40% 10% / 0.42) 100%)',
-          }}
-        />
-        {/* Subtle Champagne Architectural Glow */}
-        <div
-          className="absolute -top-24 left-1/3 w-[520px] h-[520px] rounded-full pointer-events-none blur-3xl opacity-30"
-          style={{
-            background: 'radial-gradient(circle, hsl(38 85% 58% / 0.45), transparent 70%)',
-          }}
-        />
+      {/* Radial Depth Vignette */}
+      <div
+        className="absolute inset-0 pointer-events-none z-[1]"
+        style={{ background: 'radial-gradient(circle at 60% 45%, transparent 35%, rgba(6,8,12,0.78) 100%)' }}
+      />
+
+      {/* Floating Mode Navigation Pills (Top-Center below main header) */}
+      <div className="absolute top-20 left-1/2 -translate-x-1/2 z-30 glass-pill rounded-full p-1 flex items-center gap-1 max-w-[95vw] overflow-x-auto">
+        <button
+          type="button"
+          onClick={() => switchMode('explorer')}
+          className={`px-3.5 md:px-4 py-1.5 rounded-full text-xs md:text-[13px] font-medium whitespace-nowrap transition-all cursor-pointer ${
+            mode === 'explorer' ? 'bg-gold text-obsidian shadow-md font-semibold' : 'text-slate-300 hover:text-white'
+          }`}
+        >
+          3D Space Explorer
+        </button>
+        <button
+          type="button"
+          onClick={() => switchMode('tour')}
+          className={`px-3.5 md:px-4 py-1.5 rounded-full text-xs md:text-[13px] font-medium whitespace-nowrap transition-all cursor-pointer ${
+            mode === 'tour' ? 'bg-gold text-obsidian shadow-md font-semibold' : 'text-slate-300 hover:text-white'
+          }`}
+        >
+          360° Interior Tour
+        </button>
+        <button
+          type="button"
+          onClick={() => switchMode('layers')}
+          className={`px-3.5 md:px-4 py-1.5 rounded-full text-xs md:text-[13px] font-medium whitespace-nowrap transition-all cursor-pointer ${
+            mode === 'layers' ? 'bg-gold text-obsidian shadow-md font-semibold' : 'text-slate-300 hover:text-white'
+          }`}
+        >
+          Material Layers
+        </button>
       </div>
 
-      <div className="relative z-10 container-max section-padding w-full">
-        <div className="grid lg:grid-cols-12 gap-8 items-end">
-          <div className="lg:col-span-7 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold/15 border border-gold/35 backdrop-blur-md text-gold-light text-xs font-medium tracking-wider uppercase mb-5">
-              <Sparkles className="w-3.5 h-3.5 text-gold" />
-              <span>Welcome to SMR Modulars · Own Mysore Plywood Factory</span>
+      {/* MODE 1: INTERACTIVE 3D SPACE EXPLORER */}
+      {mode === 'explorer' && (
+        <div className="absolute inset-0 z-20 pointer-events-none">
+          <aside className="glass-panel rounded-3xl p-5 md:p-6 w-[calc(100%-1.5rem)] max-w-[395px] absolute left-3 md:left-6 top-32 md:top-32 max-h-[calc(100%-10rem)] overflow-y-auto pointer-events-auto">
+            <div className="font-mono text-[10px] tracking-[0.24em] text-gold uppercase mb-2 flex items-center gap-2">
+              <span className="w-4 h-[1px] bg-gold" />
+              Own Mysore Plywood Unit · 15+ Yrs
             </div>
-
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-bold text-cream leading-tight mb-6 drop-shadow-sm">
+            <h1 className="font-serif text-2xl md:text-[30px] leading-[1.15] font-semibold text-[#F5F5F7] mb-2">
               Crafting Spaces That <span className="text-gradient-gold">Inspire</span>
             </h1>
-
-            <p className="text-cream/90 text-lg md:text-xl leading-relaxed mb-8">
-              Backed by our own plywood manufacturing unit in Mysore, certified &amp; registered
-              architects, and 15+ years of interior excellence. Budget-friendly luxury with a
-              10-year written assurance on plywood.
+            <p className="text-xs md:text-[13px] leading-relaxed text-slate-300/85 mb-4">
+              Certified &amp; registered architects with 10-year written plywood assurance. Hover or click any 3D zone to inspect factory pricing, specs &amp; 360° tour.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 mb-12">
-              <button
-                type="button"
-                onClick={() => scrollToSection('projects')}
-                className="btn-accent inline-flex items-center gap-2 cursor-pointer"
-              >
-                <span>Explore Our Work</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+            <div className="space-y-2.5">
+              {ZONES_DATA.map((zone) => (
+                <button
+                  key={zone.id}
+                  type="button"
+                  onMouseEnter={() => setHoveredZoneIndex(zone.id)}
+                  onMouseLeave={() => setHoveredZoneIndex(null)}
+                  onClick={() => openZoneDrawer(zone.id)}
+                  className={`zone-card w-full text-left rounded-2xl p-3 border border-white/10 bg-white/[0.03] flex items-center justify-between gap-3 group cursor-pointer ${
+                    activeZoneIndex === zone.id ? 'active' : ''
+                  }`}
+                >
+                  <div>
+                    <div className="font-mono text-[10px] text-gold tracking-widest uppercase mb-0.5">{zone.code}</div>
+                    <div className="font-serif text-[15px] font-medium text-[#F5F5F7] group-hover:text-gold transition-colors">
+                      {zone.shortTitle}
+                    </div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">{zone.subtitle}</div>
+                  </div>
+                  <div className="font-mono text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg shrink-0">
+                    {zone.badgePrice}
+                  </div>
+                </button>
+              ))}
+            </div>
 
-              <button
-                type="button"
-                onClick={() => scrollToSection('contact')}
-                className="inline-flex items-center justify-center gap-2 rounded-md px-8 py-3 font-medium border border-cream/40 bg-wood-dark/55 backdrop-blur-md text-cream hover:bg-cream/15 transition-colors duration-300 cursor-pointer"
-              >
-                Contact Us
-              </button>
-
+            <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={onOpenAdvisor}
-                className="inline-flex items-center gap-2 text-sm font-medium text-gold-light hover:text-gold underline underline-offset-4 px-2 py-2 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-gold hover:text-gold-light cursor-pointer"
               >
-                Try AI Design Planner →
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>AI Design Planner →</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollTo('projects')}
+                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300 cursor-pointer"
+              >
+                <span>18 Completed Projects ↓</span>
               </button>
             </div>
+          </aside>
 
-            <div className="grid grid-cols-3 gap-6 pt-8 border-t border-cream/20 max-w-lg">
-              <div>
-                <p className="text-2xl sm:text-3xl font-serif font-bold text-gold">15+</p>
-                <p className="text-xs sm:text-sm text-cream/80 mt-1">Years Experience</p>
-              </div>
-              <div>
-                <p className="text-2xl sm:text-3xl font-serif font-bold text-gold">10 Yrs</p>
-                <p className="text-xs sm:text-sm text-cream/80 mt-1">Written Plywood Assurance</p>
-              </div>
-              <div>
-                <p className="text-2xl sm:text-3xl font-serif font-bold text-gold">Mysore</p>
-                <p className="text-xs sm:text-sm text-cream/80 mt-1">Own Plywood Unit</p>
-              </div>
+          {/* Hover Preview Tooltip */}
+          <div
+            ref={hoverCardRef}
+            className={`hidden md:block absolute z-30 glass-panel rounded-2xl p-4 w-64 pointer-events-none transition-opacity duration-200 ${
+              hoveredZone && activeZoneIndex === null ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-gold">{hoveredZone?.code}</span>
+              <span className="font-mono text-[10px] text-emerald-400">{hoveredZone?.delivery}</span>
+            </div>
+            <div className="font-serif text-base font-semibold text-white mb-1">{hoveredZone?.shortTitle}</div>
+            <div className="text-xs text-slate-300 mb-2">{hoveredZone?.finishHighlight}</div>
+            <div className="flex items-center justify-between pt-2 border-t border-white/10 text-[11px] font-mono text-slate-400">
+              <span>{hoveredZone?.area}</span>
+              <span className="text-gold">Click to Explore →</span>
             </div>
           </div>
 
-          {/* Interactive Live Showcase Card & Scene Selector on Bottom-Right */}
-          <div className="lg:col-span-5 flex lg:justify-end">
-            <div className="w-full max-w-sm rounded-2xl bg-wood-dark/70 backdrop-blur-xl border border-gold/30 p-4 shadow-elevated text-cream">
-              <div className="flex items-center justify-between text-xs text-gold-light font-medium uppercase tracking-wider mb-1.5">
-                <span>Featured Craft Showcase</span>
-                <span>
-                  0{sceneIdx + 1} / 0{HERO_SCENES.length}
-                </span>
+          {/* Slide-Up Zone Specification Drawer */}
+          {activeZone && activeLayout && (
+            <div className="absolute bottom-3 left-3 right-3 md:bottom-5 md:left-6 md:right-6 z-30 glass-panel rounded-3xl p-4 md:p-6 pointer-events-auto max-h-[70vh] overflow-y-auto">
+              <div className="flex items-center justify-between gap-4 pb-3 mb-4 border-b border-white/10">
+                <div>
+                  <div className="font-mono text-[10px] md:text-xs tracking-[0.22em] text-gold uppercase">
+                    {activeZone.code} — {activeZone.title}
+                  </div>
+                  <div className="text-xs text-slate-400 mt-0.5">
+                    Official SMR Modulars factory pricing &amp; material specifications.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeZoneDrawer}
+                  aria-label="Close drawer"
+                  className="w-9 h-9 rounded-full border border-white/15 bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <p className="font-serif text-lg font-semibold text-cream">{activeScene.label}</p>
-              <p className="text-xs text-cream/75 mt-0.5 mb-3">{activeScene.caption}</p>
 
-              <div className="flex items-center gap-1.5">
-                {HERO_SCENES.map((scene, idx) => (
-                  <button
-                    key={scene.src}
-                    type="button"
-                    aria-label={`Show ${scene.label}`}
-                    onClick={() => setSceneIdx(idx)}
-                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      idx === sceneIdx ? 'w-8 bg-gold' : 'w-3 bg-cream/35 hover:bg-cream/65'
-                    }`}
-                  />
-                ))}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div className="lg:col-span-7 space-y-2.5">
+                  {activeZone.layouts.map((lay, i) => (
+                    <button
+                      key={lay.name}
+                      type="button"
+                      onClick={() => setActiveLayoutIndex(i)}
+                      className={`w-full text-left rounded-2xl p-3.5 border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                        i === activeLayoutIndex
+                          ? 'border-gold bg-gold/10'
+                          : 'border-white/10 bg-white/[0.03] hover:border-white/25'
+                      }`}
+                    >
+                      <div>
+                        <div className="font-serif text-sm md:text-base font-medium text-white">{lay.name}</div>
+                        <div className="font-mono text-[11px] text-slate-400 mt-0.5">{lay.meta}</div>
+                      </div>
+                      <div className="font-mono text-xs md:text-sm font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-lg shrink-0">
+                        {lay.price}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="lg:col-span-5 rounded-2xl border border-gold/30 bg-gradient-to-br from-white/[0.05] to-transparent p-4 md:p-5 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-gold">Selected Specification</span>
+                      <span className="font-mono text-sm font-bold text-emerald-400">{activeLayout.price}</span>
+                    </div>
+                    <h3 className="font-serif text-xl font-semibold text-white mb-1.5">{activeLayout.name}</h3>
+                    <p className="text-xs text-slate-300 leading-relaxed mb-4">{activeLayout.specs}</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTourRoom(activeZone.id);
+                        switchMode('tour');
+                      }}
+                      className="btn-emerald w-full rounded-xl py-2.5 px-4 text-xs md:text-sm flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Compass className="w-4 h-4" />
+                      <span>Launch 360° Interior Tour</span>
+                    </button>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => scrollTo('projects')}
+                        className="rounded-xl py-2 px-3 text-xs font-medium text-slate-200 border border-white/15 bg-white/5 hover:bg-white/10 cursor-pointer"
+                      >
+                        Real Photos Gallery
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenQuote?.(activeLayout.name)}
+                        className="rounded-xl py-2 px-3 text-xs font-medium text-gold border border-gold/35 bg-gold/10 hover:bg-gold/20 cursor-pointer"
+                      >
+                        Request Quote
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* MODE 2: 360° INTERIOR TOUR */}
+      {mode === 'tour' && (
+        <div className="absolute inset-0 z-20 pointer-events-none">
+          <div className="absolute top-32 left-1/2 -translate-x-1/2 glass-pill rounded-full px-5 py-2 flex items-center gap-3 pointer-events-auto whitespace-nowrap">
+            <span className="font-serif text-sm font-medium text-white">{TOUR_ROOMS[tourRoom].name}</span>
+            <span className="w-1 h-1 rounded-full bg-gold" />
+            <span className="font-mono text-[10px] md:text-xs text-gold uppercase tracking-wider">Drag 360°</span>
+          </div>
+
+          {/* Projected 3D Feature Hotspots */}
+          {TOUR_ROOMS[tourRoom].hotspots.map((hs, idx) => (
+            <button
+              key={`${tourRoom}-${idx}`}
+              ref={(el) => {
+                hotspotRefs.current[idx] = el;
+              }}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                const rect = e.currentTarget.getBoundingClientRect();
+                setHotspotAnchor({
+                  left: Math.min(Math.max(16, rect.left - 100), window.innerWidth - 304),
+                  top: Math.min(Math.max(110, rect.top + 28), window.innerHeight - 200),
+                });
+                setActiveHotspotIdx(idx);
+              }}
+              className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 group cursor-pointer"
+            >
+              <span className="hotspot-dot relative w-4 h-4 rounded-full bg-gold border-2 border-obsidian shadow-lg" />
+              <span className="glass-pill rounded-full px-2.5 py-1 text-[11px] font-medium text-white whitespace-nowrap group-hover:border-gold/60 transition-colors">
+                {hs.title}
+              </span>
+            </button>
+          ))}
+
+          {activeHotspotIdx !== null && (
+            <div
+              style={{ left: hotspotAnchor.left, top: hotspotAnchor.top }}
+              className="absolute z-30 glass-panel rounded-2xl p-4 w-72 pointer-events-auto border-gold/40"
+            >
+              <div className="flex items-start justify-between gap-2 mb-1">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-gold">
+                  {TOUR_ROOMS[tourRoom].hotspots[activeHotspotIdx].tag}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveHotspotIdx(null)}
+                  className="text-slate-400 hover:text-white text-xs cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+              <h4 className="font-serif text-base font-semibold text-white mb-1">
+                {TOUR_ROOMS[tourRoom].hotspots[activeHotspotIdx].title}
+              </h4>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {TOUR_ROOMS[tourRoom].hotspots[activeHotspotIdx].desc}
+              </p>
+            </div>
+          )}
+
+          {/* Bottom Floating Control Dock */}
+          <div className="absolute bottom-5 left-3 right-3 md:left-1/2 md:-translate-x-1/2 md:w-auto glass-panel rounded-2xl md:rounded-full p-2.5 md:px-4 md:py-2 flex flex-wrap items-center justify-center gap-2 md:gap-3 pointer-events-auto">
+            <div className="flex items-center gap-1 bg-white/5 rounded-full p-1">
+              {['Modular Kitchen', 'Walk-In Wardrobe', 'Living & TV'].map((label, i) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => selectTourRoom(i)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-colors ${
+                    tourRoom === i ? 'bg-gold text-obsidian font-semibold' : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="hidden md:block w-[1px] h-6 bg-white/15" />
+            <div className="flex items-center gap-1 bg-white/5 rounded-full p-1">
+              {(['golden', 'daylight', 'evening'] as LightingMood[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => applyLightingMood(m)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium capitalize cursor-pointer ${
+                    lightingMood === m ? 'bg-amber-500/25 text-amber-300 border border-amber-400/40' : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {m === 'golden' ? 'Golden Hour' : m === 'daylight' ? 'Daylight' : 'Evening'}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenQuote?.(TOUR_ROOMS[tourRoom].name)}
+              className="btn-emerald rounded-full px-4 py-1.5 text-xs cursor-pointer"
+            >
+              Get Quote for This Space
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* MODE 3: 3D MATERIAL LAYERS */}
+      {mode === 'layers' && (
+        <div className="absolute inset-0 z-20 pointer-events-none">
+          <aside className="glass-panel rounded-3xl p-5 md:p-6 w-[calc(100%-1.5rem)] max-w-[400px] absolute left-3 md:left-6 top-32 max-h-[calc(100%-14rem)] overflow-y-auto pointer-events-auto">
+            <div className="font-mono text-[10px] tracking-[0.24em] text-gold uppercase mb-2 flex items-center gap-2">
+              <Layers className="w-3.5 h-3.5 text-gold" />
+              Precision Factory Engineering
+            </div>
+            <h2 className="font-serif text-2xl md:text-3xl font-semibold text-white mb-2">
+              Engineered In Our Own Mysore Unit.
+            </h2>
+            <p className="text-xs text-slate-300/85 leading-relaxed mb-4">
+              Technology equal to Century (we supply ply to Austin &amp; Century), crafted with 19mm MR, BWR &amp; Pure BWP Gurjan Plywood backed by a 10-year written assurance.
+            </p>
+
+            <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 mb-4">
+              <div className="flex items-center justify-between text-[11px] font-mono mb-2">
+                <span className="text-slate-300 uppercase tracking-wider">Explode / Assemble Layers</span>
+                <span className="text-gold">{explodePct}%</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={explodePct}
+                onChange={(e) => setExplodePct(Number(e.target.value))}
+                className="luxury-slider"
+              />
+            </div>
+
+            <div className="space-y-2">
+              {LAYER_ITEMS.map((item, i) => (
+                <button
+                  key={item.tag}
+                  type="button"
+                  onClick={() => selectLayer(i)}
+                  className={`w-full text-left rounded-xl p-3 border transition-all cursor-pointer ${
+                    selectedLayerIdx === i ? 'border-gold/55 bg-gold/10' : 'border-white/10 bg-white/[0.03] hover:border-white/25'
+                  }`}
+                >
+                  <div className="font-mono text-[10px] text-gold uppercase tracking-wider">{item.tag}</div>
+                  <div className="text-xs font-semibold text-white mt-0.5">{item.title}</div>
+                </button>
+              ))}
+            </div>
+          </aside>
+
+          <div className="absolute bottom-4 left-3 right-3 md:bottom-5 md:left-6 md:right-6 glass-panel rounded-2xl p-3.5 md:px-8 md:py-4 grid grid-cols-2 md:grid-cols-4 gap-4 pointer-events-auto">
+            <div>
+              <div className="font-serif text-xl md:text-2xl font-bold text-gold">15+ Years</div>
+              <div className="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Interior Experience</div>
+            </div>
+            <div>
+              <div className="font-serif text-xl md:text-2xl font-bold text-white">10 Years</div>
+              <div className="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Written Plywood Assurance</div>
+            </div>
+            <div>
+              <div className="font-serif text-xl md:text-2xl font-bold text-emerald-400">50+ Projects</div>
+              <div className="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Delivered Nationwide</div>
+            </div>
+            <div>
+              <div className="font-serif text-xl md:text-2xl font-bold text-white">Mysore</div>
+              <div className="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Own Plywood Factory</div>
             </div>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* Quick Scroll Indicator to Portfolio, Rate Calculator & Enquiries */}
+      {mode === 'explorer' && activeZoneIndex === null && (
+        <button
+          type="button"
+          onClick={() => scrollTo('about')}
+          className="absolute bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-44 z-20 glass-pill rounded-full px-4 py-2 text-xs font-mono text-slate-200 hover:text-gold hover:border-gold/50 transition-all inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+        >
+          <span>Scroll for Rate Card &amp; 18 Real Photos</span>
+          <ArrowDown className="w-3.5 h-3.5 text-gold animate-bounce" />
+        </button>
+      )}
     </section>
   );
 }

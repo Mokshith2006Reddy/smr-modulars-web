@@ -36,7 +36,7 @@ const pillars = [
 
 export function About() {
   return (
-    <section id="about" className="section-padding bg-luxury-warm relative overflow-hidden">
+    <section id="about" className="section-padding bg-obsidian-elevated relative overflow-hidden">
       <div className="container-max">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div>

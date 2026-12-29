@@ -63,7 +63,7 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="section-padding bg-luxury-dark-wood relative overflow-hidden">
+    <section id="contact" className="section-padding bg-obsidian-elevated relative overflow-hidden border-t border-white/10">
       <div className="container-max">
         <div className="grid lg:grid-cols-2 gap-12 items-start">
           <div>
@@ -128,20 +128,20 @@ export function Contact() {
             </div>
           </div>
 
-          <div className="card-elevated p-8 bg-background">
+          <div className="card-elevated p-8">
             <h3 className="text-xl font-serif font-semibold text-foreground mb-6">
               Send us a Message
             </h3>
 
             {submittedSummary ? (
-              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-6 text-emerald-950 space-y-4">
+              <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/35 p-6 text-emerald-100 space-y-4">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-serif font-semibold text-lg">
+                    <h4 className="font-serif font-semibold text-lg text-white">
                       Enquiry Saved Successfully!
                     </h4>
-                    <p className="text-sm text-emerald-800 mt-1">
+                    <p className="text-sm text-emerald-200/90 mt-1">
                       Thank you for contacting SMR Modulars. Our design specialist will call you
                       shortly.
                     </p>

@@ -45,7 +45,7 @@ export function Projects({
   }, [projects, selectedCategory]);
 
   return (
-    <section id="projects" className="section-padding bg-luxury-warm relative overflow-hidden">
+    <section id="projects" className="section-padding bg-obsidian-elevated relative overflow-hidden border-t border-white/10">
       <div className="container-max">
         <div className="text-center mb-10">
           <p className="text-gold font-medium mb-2">Our Portfolio</p>
@@ -149,7 +149,7 @@ export function Projects({
                         )}
                       </div>
 
-                      <div className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-background/90 text-foreground backdrop-blur-sm shadow-sm">
+                      <div className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-black/75 text-white backdrop-blur-md border border-white/15 shadow-sm">
                         <Images className="w-3.5 h-3.5 text-gold" />
                         <span>{photoCount} Photos</span>
                       </div>
@@ -191,9 +191,9 @@ export function Projects({
           <button
             type="button"
             onClick={onOpenAdvisor}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors cursor-pointer"
+            className="btn-emerald inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-gold" />
+            <Sparkles className="w-4 h-4" />
             <span>Ask Our AI Design Planner</span>
           </button>
         </div>

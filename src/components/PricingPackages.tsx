@@ -104,7 +104,7 @@ export function PricingPackages({ onRequestQuote }: PricingPackagesProps) {
   const estimatorSummary = `Hello SMR Modulars! I'd like a quotation for Package ${selectedPackage.slno} (${selectedPackage.name}): Wardrobe/TV/Study ${wardrobeSqft} sq.ft @ ₹${activeWardrobeRate}/sq.ft + Kitchen ${kitchenSqft} sq.ft (${activeKitchenOption.label} @ ₹${kitchenRate}/sq.ft). Estimated total: ₹${estimateTotal.toLocaleString('en-IN')}.`;
 
   return (
-    <section id="pricing" className="section-padding bg-luxury-ivory relative overflow-hidden">
+    <section id="pricing" className="section-padding bg-obsidian-ambient relative overflow-hidden border-t border-white/10">
       <div className="container-max">
         <div className="text-center mb-12">
           <p className="text-gold font-medium mb-2">Transparent Factory Pricing</p>
@@ -221,7 +221,7 @@ export function PricingPackages({ onRequestQuote }: PricingPackagesProps) {
         </div>
 
         {/* Interactive Sq.Ft Quotation Calculator */}
-        <div className="card-elevated p-6 sm:p-8 bg-secondary/70 border border-border">
+        <div className="glass-panel rounded-2xl p-6 sm:p-8 border border-gold/25">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-lg bg-gold/15">
