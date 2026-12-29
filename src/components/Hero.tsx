@@ -283,6 +283,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
   const hoverCardRef = useRef<HTMLDivElement>(null);
   const gridBgRef = useRef<HTMLDivElement>(null);
   const scrollOrbRef = useRef<HTMLDivElement>(null);
+  const panoramaStripRef = useRef<HTMLDivElement>(null);
 
   const [mode, setMode] = useState<StudioMode>('explorer');
   const [scrolledPastHero, setScrolledPastHero] = useState<boolean>(false);
@@ -349,7 +350,12 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
     } catch {
       setWebglReady(false);
       return;
@@ -359,8 +365,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     const h = window.innerHeight;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x06080c);
-    scene.fog = new THREE.FogExp2(0x06080c, 0.028);
+    renderer.setClearColor(0x000000, 0);
 
     const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
     camera.position.set(0, 4.6, 11.2);
@@ -737,8 +742,13 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     const handleScroll = () => {
       const sy = window.scrollY;
       const hh = container.clientHeight || window.innerHeight;
+      const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, sy / maxS));
       const past = sy > hh * 0.42;
       setScrolledPastHero((prev) => (prev !== past ? past : prev));
+      if (panoramaStripRef.current) {
+        panoramaStripRef.current.style.transform = `translate3d(0, ${-ratio * 54}%, 0) scale(${1.03 + ratio * 0.06})`;
+      }
       if (gridBgRef.current) {
         gridBgRef.current.style.backgroundPositionY = `${-sy * 0.42}px`;
       }
@@ -1039,11 +1049,52 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       ref={containerRef}
       className="relative h-[100dvh] min-h-[700px] w-full overflow-x-clip bg-transparent select-none"
     >
-      {/* Full-Page Fixed Scroll-Linked Three.js WebGL Canvas */}
+      {/* Layer 0: Full-Bleed Continuous Scroll-Linked Luxury Interior Background */}
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-obsidian">
+        <div
+          ref={panoramaStripRef}
+          className="w-full will-change-transform origin-center"
+          style={{ height: '240vh' }}
+        >
+          <img
+            src="/images/smr/hero-interior.jpg"
+            alt=""
+            aria-hidden="true"
+            className="w-full h-[60vh] object-cover opacity-45 brightness-75"
+          />
+          <img
+            src="/images/smr/kitchen-1.jpg"
+            alt=""
+            aria-hidden="true"
+            className="w-full h-[60vh] object-cover opacity-45 brightness-75"
+          />
+          <img
+            src="/images/smr/living-1.jpg"
+            alt=""
+            aria-hidden="true"
+            className="w-full h-[60vh] object-cover opacity-45 brightness-75"
+          />
+          <img
+            src="/images/smr/wardrobe-1.jpg"
+            alt=""
+            aria-hidden="true"
+            className="w-full h-[60vh] object-cover opacity-45 brightness-75"
+          />
+        </div>
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(6,8,12,0.48) 0%, rgba(6,8,12,0.38) 50%, rgba(6,8,12,0.58) 100%)',
+          }}
+        />
+      </div>
+
+      {/* Layer 1: Full-Page Fixed Scroll-Linked Three.js WebGL Canvas (Transparent Alpha) */}
       <canvas
         ref={canvasRef}
         id="webgl-canvas"
-        className={`fixed inset-0 w-full h-full block z-0 ${
+        className={`fixed inset-0 w-full h-full block z-[1] ${
           scrolledPastHero ? 'pointer-events-none' : 'cursor-grab active:cursor-grabbing'
         }`}
       />
@@ -1051,7 +1102,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
         <img
           src="/images/smr/hero-interior.jpg"
           alt="SMR Modulars Luxury Interior"
-          className="fixed inset-0 w-full h-full object-cover opacity-50 z-0 pointer-events-none"
+          className="fixed inset-0 w-full h-full object-cover opacity-45 z-0 pointer-events-none"
         />
       )}
 
