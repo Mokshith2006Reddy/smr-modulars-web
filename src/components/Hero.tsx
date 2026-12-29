@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { ArrowDown, Layers, Compass, Sparkles, X } from 'lucide-react';
+import { ArrowDown, Layers, Compass, RotateCcw, Sparkles, X, ZoomIn, ZoomOut } from 'lucide-react';
 
 interface HeroProps {
   onOpenAdvisor: () => void;
@@ -298,6 +298,8 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
   const [activeHotspotIdx, setActiveHotspotIdx] = useState<number | null>(null);
   const [hotspotAnchor, setHotspotAnchor] = useState<{ left: number; top: number }>({ left: 100, top: 150 });
   const [webglReady, setWebglReady] = useState<boolean>(true);
+  const [tourFov, setTourFov] = useState<number>(74);
+  const [explorerZoom, setExplorerZoom] = useState<number>(1.0);
 
   const stateRef = useRef({
     mode: 'explorer' as StudioMode,
@@ -306,6 +308,8 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     tourRoom: 0,
     explodeFactor: 0.75,
     selectedLayerIdx: 0,
+    tourFov: 74,
+    explorerZoom: 1.0,
   });
 
   stateRef.current = {
@@ -315,6 +319,8 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     tourRoom,
     explodeFactor: explodePct / 100,
     selectedLayerIdx,
+    tourFov,
+    explorerZoom,
   };
 
   const lightsRef = useRef<{
@@ -839,10 +845,30 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
         isDragging = true;
         prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
         if (stateRef.current.mode === 'tour') setActiveHotspotIdx(null);
+      } else if (e.touches.length === 2) {
+        isDragging = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        lastPinchDist = Math.hypot(dx, dy);
       }
     };
 
+    let lastPinchDist = 0;
+
     const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && lastPinchDist > 0) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        const delta = dist - lastPinchDist;
+        lastPinchDist = dist;
+        if (stateRef.current.mode === 'tour') {
+          setTourFov((prev) => Math.max(38, Math.min(98, prev - delta * 0.18)));
+        } else {
+          setExplorerZoom((prev) => Math.max(0.6, Math.min(1.75, Number((prev - delta * 0.003).toFixed(2)))));
+        }
+        return;
+      }
       if (isDragging && e.touches.length === 1 && stateRef.current.mode === 'tour') {
         const dx = e.touches[0].clientX - prevPointer.x;
         const dy = e.touches[0].clientY - prevPointer.y;
@@ -852,10 +878,23 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       }
     };
 
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey || perfCache.pastHero) return;
+      e.preventDefault();
+      if (stateRef.current.mode === 'tour') {
+        setTourFov((prev) => Math.max(38, Math.min(98, prev + (e.deltaY > 0 ? 5 : -5))));
+      } else {
+        setExplorerZoom((prev) =>
+          Math.max(0.6, Math.min(1.75, Number((prev + (e.deltaY > 0 ? 0.08 : -0.08)).toFixed(2))))
+        );
+      }
+    };
+
     window.addEventListener('resize', handleResize);
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     canvas.addEventListener('mousedown', onMouseDown);
+    canvas.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('mouseup', onMouseUp);
     canvas.addEventListener('touchstart', onTouchStart, { passive: true });
     canvas.addEventListener('touchmove', onTouchMove, { passive: true });
@@ -889,6 +928,12 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       orbitalRingInner.rotation.z = -t * 0.18 - scrollRatio * 1.1;
       orbitalRingInner.rotation.y = -t * 0.1;
       pendant.position.y = 2.45 + Math.sin(t * 1.4) * 0.06;
+
+      const desiredFov = inScrollBackdrop ? 46 : st.mode === 'tour' ? st.tourFov : 45;
+      if (Math.abs(camera.fov - desiredFov) > 0.08) {
+        camera.fov += (desiredFov - camera.fov) * 0.14;
+        camera.updateProjectionMatrix();
+      }
 
       if (inScrollBackdrop) {
         explorerGroup.visible = true;
@@ -931,10 +976,14 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
         if (st.mode === 'explorer') {
           const px = st.activeZoneIndex === null ? mouseNDC.x * 0.65 : 0;
           const py = (st.activeZoneIndex === null ? mouseNDC.y * 0.35 : 0) - sy * 0.0035;
-          explorerDesiredPos.copy(lightsRef.current.targetCamPos);
+          explorerDesiredPos
+            .copy(lightsRef.current.targetCamPos)
+            .sub(lightsRef.current.targetLookAt)
+            .multiplyScalar(st.explorerZoom)
+            .add(lightsRef.current.targetLookAt);
           explorerDesiredPos.x += px;
           explorerDesiredPos.y += py;
-          camera.position.lerp(explorerDesiredPos, 0.055);
+          camera.position.lerp(explorerDesiredPos, 0.06);
           currentLookAt.lerp(lightsRef.current.targetLookAt, 0.06);
           camera.lookAt(currentLookAt);
 
@@ -990,7 +1039,12 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
             el.style.top = `${(-hsPosVec.y * 0.5 + 0.5) * ch}px`;
           });
         } else if (st.mode === 'layers') {
-          camera.position.lerp(lightsRef.current.targetCamPos, 0.06);
+          explorerDesiredPos
+            .copy(lightsRef.current.targetCamPos)
+            .sub(lightsRef.current.targetLookAt)
+            .multiplyScalar(st.explorerZoom)
+            .add(lightsRef.current.targetLookAt);
+          camera.position.lerp(explorerDesiredPos, 0.06);
           currentLookAt.lerp(lightsRef.current.targetLookAt, 0.06);
           camera.lookAt(currentLookAt);
           layersGroup.rotation.y = t * 0.25 + mouseNDC.x * 0.25;
@@ -1017,6 +1071,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('mousemove', onMouseMove);
       canvas.removeEventListener('mousedown', onMouseDown);
+      canvas.removeEventListener('wheel', onWheel);
       window.removeEventListener('mouseup', onMouseUp);
       canvas.removeEventListener('touchstart', onTouchStart);
       canvas.removeEventListener('touchmove', onTouchMove);
@@ -1037,16 +1092,40 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     if (nextMode === 'explorer') {
       closeZoneDrawer();
     } else if (nextMode === 'tour') {
-      if (l.camera) l.camera.position.set(0, 1.65, 0);
+      if (l.camera) l.camera.position.set(0, 1.75, 1.85);
       l.targetTourLon = 0;
       l.targetTourLat = 0;
       l.tourLon = 0;
       l.tourLat = 0;
+      setTourFov(74);
       l.tourRoomGroups.forEach((g, i) => (g.visible = i === tourRoom));
     } else if (nextMode === 'layers') {
       l.targetCamPos.set(0, 2.1, 7.6);
       l.targetLookAt.set(0.6, 0, 0);
     }
+  };
+
+  const handleZoomOut = () => {
+    if (mode === 'tour') {
+      setTourFov((prev) => Math.min(98, prev + 8));
+    } else {
+      setExplorerZoom((prev) => Math.min(1.75, Number((prev + 0.16).toFixed(2))));
+    }
+  };
+
+  const handleZoomIn = () => {
+    if (mode === 'tour') {
+      setTourFov((prev) => Math.max(38, prev - 8));
+    } else {
+      setExplorerZoom((prev) => Math.max(0.6, Number((prev - 0.16).toFixed(2))));
+    }
+  };
+
+  const handleResetView = () => {
+    setTourFov(74);
+    setExplorerZoom(1.0);
+    lightsRef.current.targetTourLon = 0;
+    lightsRef.current.targetTourLat = 0;
   };
 
   const openZoneDrawer = (idx: number) => {
@@ -1237,6 +1316,39 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
           }`}
         >
           Material Layers
+        </button>
+      </div>
+
+      {/* Top-Right 3D Zoom Out / Reset / Zoom In Controls */}
+      <div className="hidden sm:flex items-center gap-1 absolute top-20 right-4 md:right-6 z-30 glass-pill rounded-full p-1">
+        <button
+          type="button"
+          onClick={handleZoomOut}
+          aria-label="Zoom out 3D view"
+          title="Zoom Out"
+          className="p-1.5 md:px-2.5 md:py-1.5 rounded-full text-xs font-mono text-[#1C1917] hover:bg-gold/15 hover:text-gold transition-colors inline-flex items-center gap-1 cursor-pointer"
+        >
+          <ZoomOut className="w-3.5 h-3.5" />
+          <span className="hidden lg:inline">Zoom Out</span>
+        </button>
+        <button
+          type="button"
+          onClick={handleResetView}
+          aria-label="Reset 3D camera zoom"
+          title="Reset View"
+          className="p-1.5 rounded-full text-[#57534E] hover:bg-gold/15 hover:text-gold transition-colors cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={handleZoomIn}
+          aria-label="Zoom in 3D view"
+          title="Zoom In"
+          className="p-1.5 md:px-2.5 md:py-1.5 rounded-full text-xs font-mono text-[#1C1917] hover:bg-gold/15 hover:text-gold transition-colors inline-flex items-center gap-1 cursor-pointer"
+        >
+          <ZoomIn className="w-3.5 h-3.5" />
+          <span className="hidden lg:inline">Zoom In</span>
         </button>
       </div>
 
@@ -1502,6 +1614,32 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
                   {m === 'golden' ? 'Golden Hour' : m === 'daylight' ? 'Daylight' : 'Evening'}
                 </button>
               ))}
+            </div>
+            <div className="flex sm:hidden items-center gap-1 bg-gold/10 rounded-full p-1">
+              <button
+                type="button"
+                onClick={handleZoomOut}
+                aria-label="Zoom out 3D view mobile"
+                className="p-1.5 rounded-full text-[#1C1917] hover:bg-gold/15"
+              >
+                <ZoomOut className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleResetView}
+                aria-label="Reset 3D camera zoom mobile"
+                className="p-1.5 rounded-full text-[#57534E] hover:bg-gold/15"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleZoomIn}
+                aria-label="Zoom in 3D view mobile"
+                className="p-1.5 rounded-full text-[#1C1917] hover:bg-gold/15"
+              >
+                <ZoomIn className="w-3.5 h-3.5" />
+              </button>
             </div>
             <button
               type="button"
