@@ -284,6 +284,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
   const gridBgRef = useRef<HTMLDivElement>(null);
   const scrollOrbRef = useRef<HTMLDivElement>(null);
   const panoramaStripRef = useRef<HTMLDivElement>(null);
+  const mouseOrbRef = useRef<HTMLDivElement>(null);
 
   const [mode, setMode] = useState<StudioMode>('explorer');
   const [scrolledPastHero, setScrolledPastHero] = useState<boolean>(false);
@@ -414,120 +415,144 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
     explorerGroup.add(fillLight);
 
     const plinth = new THREE.Mesh(
-      new THREE.BoxGeometry(13.2, 0.35, 5.2),
-      new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.25, metalness: 0.15 })
+      new THREE.BoxGeometry(13.2, 0.14, 5.2),
+      new THREE.MeshPhysicalMaterial({
+        map: marbleTex,
+        transparent: true,
+        opacity: 0.42,
+        roughness: 0.18,
+        metalness: 0.1,
+      })
     );
-    plinth.position.set(0, -0.18, 0);
+    plinth.position.set(0, -0.07, 0);
     explorerGroup.add(plinth);
 
     const plinthEdge = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(13.24, 0.37, 5.24)),
-      new THREE.LineBasicMaterial({ color: 0xb8862d, transparent: true, opacity: 0.65 })
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(13.24, 0.16, 5.24)),
+      new THREE.LineBasicMaterial({ color: 0xb8862d, transparent: true, opacity: 0.78 })
     );
     plinthEdge.position.copy(plinth.position);
     explorerGroup.add(plinthEdge);
 
-    const backWall = new THREE.Mesh(
-      new THREE.BoxGeometry(13.0, 3.2, 0.18),
-      new THREE.MeshStandardMaterial({ color: 0xeae3d5, roughness: 0.75, metalness: 0.05 })
+    // Subtle open architectural wireframe CAD backdrop ribs & orbital brass rings (no opaque solid slabs)
+    const archFrame = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(13.0, 3.1, 0.08)),
+      new THREE.LineBasicMaterial({ color: 0xb8862d, transparent: true, opacity: 0.28 })
     );
-    backWall.position.set(0, 1.6, -2.35);
-    explorerGroup.add(backWall);
+    archFrame.position.set(0, 1.55, -2.35);
+    explorerGroup.add(archFrame);
 
-    [-1.95, 2.05].forEach((x) => {
-      const div = new THREE.Mesh(
-        new THREE.BoxGeometry(0.12, 3.0, 4.4),
-        new THREE.MeshStandardMaterial({ color: 0xdfd5c3, roughness: 0.65, metalness: 0.08 })
-      );
-      div.position.set(x, 1.5, -0.1);
-      explorerGroup.add(div);
-    });
+    const orbitalRingOuter = new THREE.Mesh(
+      new THREE.TorusGeometry(4.4, 0.032, 16, 96),
+      goldMat
+    );
+    orbitalRingOuter.rotation.x = Math.PI / 2.35;
+    orbitalRingOuter.position.set(0.4, 2.2, -0.4);
+    explorerGroup.add(orbitalRingOuter);
 
-    // Zone 0 Kitchen
+    const orbitalRingInner = new THREE.Mesh(
+      new THREE.TorusGeometry(2.8, 0.024, 16, 80),
+      new THREE.MeshStandardMaterial({ color: 0x059669, emissive: 0x064e3b, metalness: 0.7, roughness: 0.25 })
+    );
+    orbitalRingInner.rotation.x = -Math.PI / 2.8;
+    orbitalRingInner.position.set(0.4, 2.2, -0.4);
+    explorerGroup.add(orbitalRingInner);
+
+    // Zone 0 Kitchen (Sculptural Waterfall Island + Circular Brass Chandelier Ring)
     const kitchenGrp = new THREE.Group();
     kitchenGrp.position.set(-4.0, 0, 0);
     explorerGroup.add(kitchenGrp);
-    const kBase = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.85, 0.75), matteDarkMat);
+    const kFrame = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(3.5, 2.6, 0.75)),
+      new THREE.LineBasicMaterial({ color: 0xb8862d, transparent: true, opacity: 0.35 })
+    );
+    kFrame.position.set(0, 1.3, -1.85);
+    kitchenGrp.add(kFrame);
+    const kBase = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.85, 0.75), woodMat);
     kBase.position.set(0, 0.425, -1.85);
     kitchenGrp.add(kBase);
-    const kTop = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.08, 0.8), marbleTopMat);
+    const kTop = new THREE.Mesh(new THREE.BoxGeometry(3.58, 0.09, 0.82), marbleTopMat);
     kTop.position.set(0, 0.88, -1.85);
     kitchenGrp.add(kTop);
-    const kUpper = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.9, 0.45), matteDarkMat);
-    kUpper.position.set(0, 2.15, -2.0);
-    kitchenGrp.add(kUpper);
-    const kLed = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.04, 0.05), ledMat);
-    kLed.position.set(0, 1.68, -1.9);
+    const kLed = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.05, 0.06), ledMat);
+    kLed.position.set(0, 1.85, -1.9);
     kitchenGrp.add(kLed);
     const islandBase = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.85, 1.0), matteDarkMat);
     islandBase.position.set(0, 0.425, 0.35);
     kitchenGrp.add(islandBase);
-    const islandTop = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.09, 1.12), marbleTopMat);
-    islandTop.position.set(0, 0.89, 0.35);
+    const islandTop = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.1, 1.15), marbleTopMat);
+    islandTop.position.set(0, 0.9, 0.35);
     kitchenGrp.add(islandTop);
-    const pendant = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 0.08), goldMat);
-    pendant.position.set(0, 2.55, 0.35);
+    const pendant = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.035, 14, 60), goldMat);
+    pendant.rotation.x = Math.PI / 2;
+    pendant.position.set(0, 2.45, 0.35);
     kitchenGrp.add(pendant);
 
-    // Zone 1 Wardrobes
+    // Zone 1 Wardrobes (Airy Glass Vitrine Showcase + Gold Frame + Vanity Console)
     const wardGrp = new THREE.Group();
     wardGrp.position.set(0.05, 0, 0);
     explorerGroup.add(wardGrp);
-    const wCarcass = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.7, 0.65), matteDarkMat);
-    wCarcass.position.set(0, 1.35, -1.9);
-    wardGrp.add(wCarcass);
+    const wFrame = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(3.55, 2.72, 0.68)),
+      new THREE.LineBasicMaterial({ color: 0xb8862d, transparent: true, opacity: 0.48 })
+    );
+    wFrame.position.set(0, 1.36, -1.9);
+    wardGrp.add(wFrame);
     for (let i = -1.2; i <= 1.2; i += 0.8) {
       const glassDoor = new THREE.Mesh(new THREE.BoxGeometry(0.74, 2.55, 0.04), bronzeGlassMat);
       glassDoor.position.set(i, 1.35, -1.55);
       wardGrp.add(glassDoor);
-      const vLed = new THREE.Mesh(new THREE.BoxGeometry(0.025, 2.45, 0.025), ledMat);
+      const vLed = new THREE.Mesh(new THREE.BoxGeometry(0.03, 2.45, 0.03), ledMat);
       vLed.position.set(i - 0.35, 1.35, -1.62);
       wardGrp.add(vLed);
     }
-    const jIsland = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.82, 0.85), matteDarkMat);
+    const jIsland = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.82, 0.85), woodMat);
     jIsland.position.set(0, 0.41, 0.3);
     wardGrp.add(jIsland);
-    const jTop = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.06, 0.88), goldMat);
-    jTop.position.set(0, 0.84, 0.3);
+    const jTop = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.07, 0.9), marbleTopMat);
+    jTop.position.set(0, 0.85, 0.3);
     wardGrp.add(jTop);
 
-    // Zone 2 Living & TV
+    // Zone 2 Living & TV (Warm Boucle Cream Sofa + Fluted Oak Slats + Floating Console)
     const livingGrp = new THREE.Group();
     livingGrp.position.set(4.1, 0, 0);
     explorerGroup.add(livingGrp);
-    const tvMarble = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.5, 0.08), marbleTopMat);
-    tvMarble.position.set(0, 1.45, -2.2);
+    const tvMarble = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.4, 0.08), marbleTopMat);
+    tvMarble.position.set(0, 1.4, -2.2);
     livingGrp.add(tvMarble);
     for (let s = 0; s < 5; s++) {
-      const slatL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.6, 0.12), woodMat);
-      slatL.position.set(-1.6 + s * 0.13, 1.45, -2.18);
+      const slatL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.55, 0.12), woodMat);
+      slatL.position.set(-1.6 + s * 0.13, 1.42, -2.18);
       livingGrp.add(slatL);
-      const slatR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.6, 0.12), woodMat);
-      slatR.position.set(1.15 + s * 0.13, 1.45, -2.18);
+      const slatR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.55, 0.12), woodMat);
+      slatR.position.set(1.15 + s * 0.13, 1.42, -2.18);
       livingGrp.add(slatR);
     }
     const tvScreen = new THREE.Mesh(
       new THREE.BoxGeometry(1.55, 0.88, 0.05),
-      new THREE.MeshStandardMaterial({ color: 0x05070a, roughness: 0.1, metalness: 0.8 })
+      new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.12, metalness: 0.8 })
     );
-    tvScreen.position.set(0, 1.55, -2.12);
+    tvScreen.position.set(0, 1.52, -2.12);
     livingGrp.add(tvScreen);
-    const consoleUnit = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 0.5), matteDarkMat);
+    const consoleUnit = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.32, 0.5), woodMat);
     consoleUnit.position.set(0, 0.45, -1.95);
     livingGrp.add(consoleUnit);
-    const consoleLed = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.03, 0.04), ledMat);
-    consoleLed.position.set(0, 0.26, -1.9);
+    const consoleLed = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.035, 0.045), ledMat);
+    consoleLed.position.set(0, 0.27, -1.9);
     livingGrp.add(consoleLed);
-    const sofaMat = new THREE.MeshStandardMaterial({ color: 0x262b36, roughness: 0.85 });
-    const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.45, 0.9), sofaMat);
-    sofaBase.position.set(0, 0.225, 1.15);
+    const sofaMat = new THREE.MeshStandardMaterial({ color: 0xf1ece1, roughness: 0.72 });
+    const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.42, 0.94), sofaMat);
+    sofaBase.position.set(0, 0.24, 1.15);
     livingGrp.add(sofaBase);
-    const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.65, 0.22), sofaMat);
-    sofaBack.position.set(0, 0.55, 1.5);
+    const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.62, 0.24), sofaMat);
+    sofaBack.position.set(0, 0.55, 1.52);
     livingGrp.add(sofaBack);
-    const coffeeTable = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.28, 0.6), marbleTopMat);
-    coffeeTable.position.set(0, 0.14, 0.15);
+    const coffeeTable = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.08, 36), marbleTopMat);
+    coffeeTable.position.set(0, 0.28, 0.18);
     livingGrp.add(coffeeTable);
+    const coffeeTablePedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.24, 24), goldMat);
+    coffeeTablePedestal.position.set(0, 0.12, 0.18);
+    livingGrp.add(coffeeTablePedestal);
 
     const zoneSpotlights: THREE.PointLight[] = [];
     const zoneHighlightFrames: THREE.LineSegments[] = [];
@@ -539,25 +564,25 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
 
       const frame = new THREE.LineSegments(
         new THREE.EdgesGeometry(new THREE.BoxGeometry(3.8, 0.04, 4.6)),
-        new THREE.LineBasicMaterial({ color: 0xd4a853, transparent: true, opacity: 0 })
+        new THREE.LineBasicMaterial({ color: 0xb8862d, transparent: true, opacity: 0 })
       );
       frame.position.set(zx, 0.02, 0);
       explorerGroup.add(frame);
       zoneHighlightFrames.push(frame);
     });
 
-    const pCount = 140;
+    const pCount = 260;
     const pGeo = new THREE.BufferGeometry();
     const pPos = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount; i++) {
-      pPos[i * 3] = (Math.random() - 0.5) * 18;
-      pPos[i * 3 + 1] = Math.random() * 6;
-      pPos[i * 3 + 2] = (Math.random() - 0.5) * 10;
+      pPos[i * 3] = (Math.random() - 0.5) * 20;
+      pPos[i * 3 + 1] = Math.random() * 7;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 12;
     }
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
     const dustParticles = new THREE.Points(
       pGeo,
-      new THREE.PointsMaterial({ color: 0xd4a853, size: 0.045, transparent: true, opacity: 0.45 })
+      new THREE.PointsMaterial({ color: 0xb8862d, size: 0.06, transparent: true, opacity: 0.65 })
     );
     explorerGroup.add(dustParticles);
 
@@ -767,6 +792,9 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       const rect = container.getBoundingClientRect();
       mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      if (mouseOrbRef.current) {
+        mouseOrbRef.current.style.background = `radial-gradient(560px circle at ${e.clientX}px ${e.clientY}px, rgba(212,168,83,0.22), rgba(16,185,129,0.06) 40%, transparent 70%)`;
+      }
       if (isDragging && stateRef.current.mode === 'tour') {
         const dx = e.clientX - prevPointer.x;
         const dy = e.clientY - prevPointer.y;
@@ -828,6 +856,12 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const scrollRatio = Math.min(1, Math.max(0, sy / maxScroll));
       const inScrollBackdrop = sy > hh * 0.42;
+
+      orbitalRingOuter.rotation.z = t * 0.14 + scrollRatio * 1.4;
+      orbitalRingOuter.rotation.y = t * 0.08;
+      orbitalRingInner.rotation.z = -t * 0.18 - scrollRatio * 1.1;
+      orbitalRingInner.rotation.y = -t * 0.1;
+      pendant.position.y = 2.45 + Math.sin(t * 1.4) * 0.06;
 
       if (inScrollBackdrop) {
         explorerGroup.visible = true;
@@ -1073,15 +1107,15 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
                 src={src}
                 alt=""
                 aria-hidden="true"
-                className="w-full h-full object-cover opacity-75 brightness-105 saturate-105"
+                className="w-full h-full object-cover opacity-88 brightness-100 saturate-110 animate-ken-burns"
               />
               <div
                 className="absolute inset-x-0 top-0 h-32"
-                style={{ background: 'linear-gradient(to bottom, rgba(250,247,240,0.85), transparent)' }}
+                style={{ background: 'linear-gradient(to bottom, rgba(250,247,240,0.82), transparent)' }}
               />
               <div
                 className="absolute inset-x-0 bottom-0 h-32"
-                style={{ background: 'linear-gradient(to top, rgba(250,247,240,0.85), transparent)' }}
+                style={{ background: 'linear-gradient(to top, rgba(250,247,240,0.82), transparent)' }}
               />
             </div>
           ))}
@@ -1090,10 +1124,16 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(95deg, rgba(250,247,240,0.72) 0%, rgba(250,247,240,0.42) 38%, rgba(250,247,240,0.10) 72%, rgba(250,247,240,0.28) 100%)',
+              'linear-gradient(95deg, rgba(250,247,240,0.82) 0%, rgba(250,247,240,0.34) 38%, rgba(250,247,240,0.05) 72%, rgba(250,247,240,0.18) 100%)',
           }}
         />
       </div>
+
+      {/* Interactive Cursor Golden Aura Spotlight */}
+      <div
+        ref={mouseOrbRef}
+        className="fixed inset-0 pointer-events-none z-[1] transition-opacity duration-300"
+      />
 
       {/* Layer 1: Full-Page Fixed Scroll-Linked Three.js WebGL Canvas (Transparent Alpha) */}
       <canvas
