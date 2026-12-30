@@ -81,7 +81,6 @@ export function App() {
     let cancelled = false;
 
     async function loadCatalog() {
-      setLoadingProjects(true);
       try {
         const [projectsRes, servicesRes] = await Promise.all([
           supabase
