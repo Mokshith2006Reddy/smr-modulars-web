@@ -148,14 +148,14 @@
   }
 
   .bg-obsidian-ambient {
-    background-color: rgba(250, 247, 240, 0.34);
+    background-color: rgba(250, 247, 240, 0.30);
     background-image:
       radial-gradient(circle at 18% 15%, rgba(212, 168, 83, 0.14) 0%, transparent 45%),
       radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 45%);
   }
 
   .bg-obsidian-elevated {
-    background-color: rgba(244, 239, 229, 0.40);
+    background-color: rgba(244, 239, 229, 0.36);
     background-image:
       radial-gradient(circle at 82% 18%, rgba(212, 168, 83, 0.14) 0%, transparent 45%),
       radial-gradient(circle at 12% 85%, rgba(255, 255, 255, 0.28) 0%, transparent 42%);

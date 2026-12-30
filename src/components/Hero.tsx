@@ -942,11 +942,11 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       const shiftPct = -(ratio * 7).toFixed(3);
       if (scrollPhotoARef.current) {
         scrollPhotoARef.current.style.transform = `translate3d(0, ${shiftPct}%, 0)`;
-        scrollPhotoARef.current.style.opacity = String(Math.max(0.15, 0.88 - ratio * 0.85));
+        scrollPhotoARef.current.style.opacity = String(Math.max(0.1, 0.94 - ratio * 0.92));
       }
       if (scrollPhotoBRef.current) {
         scrollPhotoBRef.current.style.transform = `translate3d(0, ${shiftPct}%, 0)`;
-        scrollPhotoBRef.current.style.opacity = String(Math.min(0.84, ratio * 1.1));
+        scrollPhotoBRef.current.style.opacity = String(Math.min(0.90, ratio * 1.2));
       }
     };
 
@@ -1324,19 +1324,19 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       ref={containerRef}
       className="relative h-[100dvh] min-h-[700px] w-full overflow-x-clip bg-transparent select-none"
     >
-      {/* Layer 0: Full-Page Fixed Hardware-Composited Scrolling Interior Backdrop */}
+      {/* Layer 0: Full-Page Fixed Hardware-Composited 3D Architectural Backdrop */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#FAF7F0]">
         <img
           ref={scrollPhotoARef}
-          src="/images/smr/hero-interior.jpg"
+          src="/images/smr/bg-3d-hero.jpg"
           alt=""
           aria-hidden="true"
           className="absolute inset-x-0 -top-[2%] w-full h-[112%] object-cover saturate-110 will-change-transform"
-          style={{ opacity: 0.88 }}
+          style={{ opacity: 0.94 }}
         />
         <img
           ref={scrollPhotoBRef}
-          src="/images/smr/living-room-1.jpg"
+          src="/images/smr/bg-3d-showcase.jpg"
           alt=""
           aria-hidden="true"
           className="absolute inset-x-0 -top-[2%] w-full h-[112%] object-cover saturate-110 will-change-transform"
@@ -1346,7 +1346,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(95deg, rgba(250,247,240,0.78) 0%, rgba(250,247,240,0.34) 40%, rgba(250,247,240,0.12) 74%, rgba(250,247,240,0.34) 100%)',
+              'linear-gradient(95deg, rgba(250,247,240,0.48) 0%, rgba(250,247,240,0.16) 40%, rgba(250,247,240,0.02) 74%, rgba(250,247,240,0.16) 100%)',
           }}
         />
         <div
@@ -1386,7 +1386,7 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       />
       {!webglReady && (
         <img
-          src="/images/smr/hero-interior.jpg"
+          src="/images/smr/bg-3d-hero.jpg"
           alt="SMR Modulars Luxury Interior"
           className="absolute inset-0 w-full h-full object-cover opacity-75 z-0 pointer-events-none"
         />
