@@ -11,6 +11,7 @@ import { ProjectGalleryModal } from './components/ProjectGalleryModal';
 import { Projects } from './components/Projects';
 import { QuoteModal } from './components/QuoteModal';
 import { WhyUs } from './components/WhyUs';
+import { FALLBACK_PROJECTS } from './data/fallbackProjects';
 import { supabase } from './lib/supabase';
 import type { Project, ServiceItem } from './types/database';
 
@@ -63,9 +64,9 @@ const FALLBACK_SERVICES: ServiceItem[] = [
 ];
 
 export function App() {
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [projects, setProjects] = useState<Project[]>(FALLBACK_PROJECTS);
   const [services, setServices] = useState<ServiceItem[]>(FALLBACK_SERVICES);
-  const [loadingProjects, setLoadingProjects] = useState(true);
+  const [loadingProjects, setLoadingProjects] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   const [activeProject, setActiveProject] = useState<Project | null>(null);
@@ -96,7 +97,7 @@ export function App() {
             .order('display_order', { ascending: true }),
         ]);
 
-        if (!cancelled && projectsRes.data) {
+        if (!cancelled && projectsRes.data && projectsRes.data.length > 0) {
           setProjects(projectsRes.data as Project[]);
         }
         if (!cancelled && servicesRes.data && servicesRes.data.length > 0) {
