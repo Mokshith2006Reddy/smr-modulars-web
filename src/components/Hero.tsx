@@ -331,6 +331,8 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
   const hotspotRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const hoverCardRef = useRef<HTMLDivElement>(null);
   const gridBgRef = useRef<HTMLDivElement>(null);
+  const scrollPhotoARef = useRef<HTMLImageElement>(null);
+  const scrollPhotoBRef = useRef<HTMLImageElement>(null);
 
   const [mode, setMode] = useState<StudioMode>('explorer');
   const [scrolledPastHero, setScrolledPastHero] = useState<boolean>(false);
@@ -937,6 +939,15 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       if (gridBgRef.current) {
         gridBgRef.current.style.transform = `translate3d(0, ${-(sy * 0.18) % 88}px, 0)`;
       }
+      const shiftPct = -(ratio * 7).toFixed(3);
+      if (scrollPhotoARef.current) {
+        scrollPhotoARef.current.style.transform = `translate3d(0, ${shiftPct}%, 0)`;
+        scrollPhotoARef.current.style.opacity = String(Math.max(0.15, 0.88 - ratio * 0.85));
+      }
+      if (scrollPhotoBRef.current) {
+        scrollPhotoBRef.current.style.transform = `translate3d(0, ${shiftPct}%, 0)`;
+        scrollPhotoBRef.current.style.opacity = String(Math.min(0.84, ratio * 1.1));
+      }
     };
 
     const onMouseMove = (e: MouseEvent) => {
@@ -1313,17 +1324,40 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       ref={containerRef}
       className="relative h-[100dvh] min-h-[700px] w-full overflow-x-clip bg-transparent select-none"
     >
-      {/* Layer 0: Smooth Hardware-Composited Warm Champagne Architectural Background */}
+      {/* Layer 0: Full-Page Fixed Hardware-Composited Scrolling Interior Backdrop */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#FAF7F0]">
+        <img
+          ref={scrollPhotoARef}
+          src="/images/smr/hero-interior.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-x-0 -top-[2%] w-full h-[112%] object-cover saturate-110 will-change-transform"
+          style={{ opacity: 0.88 }}
+        />
+        <img
+          ref={scrollPhotoBRef}
+          src="/images/smr/living-room-1.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-x-0 -top-[2%] w-full h-[112%] object-cover saturate-110 will-change-transform"
+          style={{ opacity: 0 }}
+        />
         <div
-          className="animate-champ-a will-change-transform absolute -top-24 -right-24 w-[55vw] h-[55vw] max-w-[780px] max-h-[780px] rounded-full opacity-70"
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(95deg, rgba(250,247,240,0.78) 0%, rgba(250,247,240,0.34) 40%, rgba(250,247,240,0.12) 74%, rgba(250,247,240,0.34) 100%)',
+          }}
+        />
+        <div
+          className="animate-champ-a will-change-transform absolute -top-24 -right-24 w-[55vw] h-[55vw] max-w-[780px] max-h-[780px] rounded-full opacity-55"
           style={{
             background:
               'radial-gradient(circle, rgba(212,168,83,0.28) 0%, rgba(212,168,83,0.08) 45%, transparent 72%)',
           }}
         />
         <div
-          className="animate-champ-b will-change-transform absolute -bottom-28 -left-24 w-[50vw] h-[50vw] max-w-[700px] max-h-[700px] rounded-full opacity-60"
+          className="animate-champ-b will-change-transform absolute -bottom-28 -left-24 w-[50vw] h-[50vw] max-w-[700px] max-h-[700px] rounded-full opacity-45"
           style={{
             background:
               'radial-gradient(circle, rgba(16,185,129,0.16) 0%, rgba(212,168,83,0.1) 48%, transparent 74%)',
@@ -1334,33 +1368,13 @@ export function Hero({ onOpenAdvisor, onOpenQuote }: HeroProps) {
       {/* Fixed Lightweight Scroll-Linked Architectural Blueprint Grid */}
       <div
         ref={gridBgRef}
-        className="fixed -top-[88px] inset-x-0 -bottom-[88px] pointer-events-none z-0 opacity-55 will-change-transform"
+        className="fixed -top-[88px] inset-x-0 -bottom-[88px] pointer-events-none z-0 opacity-50 will-change-transform"
         style={{
           backgroundImage:
             'linear-gradient(to right, rgba(184,134,45,0.075) 1px, transparent 1px), linear-gradient(to bottom, rgba(184,134,45,0.075) 1px, transparent 1px)',
           backgroundSize: '88px 88px',
         }}
       />
-
-      {/* Hero Architectural Interior Backdrop (scoped to #home cleanly) */}
-      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-        <img
-          src="/images/smr/hero-interior.jpg"
-          alt="SMR Modulars Luxury Interior"
-          className="w-full h-full object-cover opacity-88 brightness-100 saturate-110"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(95deg, rgba(250,247,240,0.82) 0%, rgba(250,247,240,0.34) 38%, rgba(250,247,240,0.05) 72%, rgba(250,247,240,0.22) 100%)',
-          }}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 h-28"
-          style={{ background: 'linear-gradient(to top, rgba(250,247,240,0.96), transparent)' }}
-        />
-      </div>
 
       {/* Interactive Three.js WebGL Canvas (scoped to #home, auto-pauses when scrolled down) */}
       <canvas
