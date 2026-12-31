@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } fr
 import {
   ChevronLeft,
   ChevronRight,
+  Columns2,
   MapPin,
   MessageCircle,
   RotateCcw,
@@ -45,6 +46,12 @@ export function ProjectGalleryModal({
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
+  const [compareMode, setCompareMode] = useState(false);
+  const [compareSlider, setCompareSlider] = useState(52);
+
+  const hasBeforeAfter = Boolean(
+    project?.before_image && (project?.after_image || project?.cover_image)
+  );
 
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -54,6 +61,8 @@ export function ProjectGalleryModal({
     setCurrentIndex(0);
     setZoom(1);
     setPan({ x: 0, y: 0 });
+    setCompareMode(false);
+    setCompareSlider(52);
   }, [project?.id]);
 
   // Reset zoom/pan when switching slides
@@ -196,6 +205,20 @@ export function ProjectGalleryModal({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {hasBeforeAfter && (
+            <button
+              type="button"
+              onClick={() => setCompareMode((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                compareMode
+                  ? 'bg-emerald-600 text-white border-emerald-500'
+                  : 'bg-white/10 text-cream border-white/20 hover:bg-white/20'
+              }`}
+            >
+              <Columns2 className="w-3.5 h-3.5" />
+              <span>{compareMode ? 'Viewing Before & After' : 'Before & After'}</span>
+            </button>
+          )}
           {/* Zoom Controls */}
           <div className="hidden sm:flex items-center gap-1 bg-white/10 rounded-lg p-1">
             <button
@@ -245,6 +268,50 @@ export function ProjectGalleryModal({
       {/* Main Viewer + Details Split */}
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row">
         {/* Image Stage */}
+        {compareMode && project.before_image ? (
+          <div className="relative flex-1 min-h-[48vh] lg:min-h-0 flex flex-col items-center justify-center bg-black/70 p-4 sm:p-8 select-none">
+            <div className="relative w-full max-w-4xl aspect-[16/10] rounded-xl overflow-hidden border border-white/20 shadow-2xl">
+              <img
+                src={project.after_image || project.cover_image}
+                alt={`${project.project_name} Completed After`}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div
+                className="absolute inset-0 overflow-hidden"
+                style={{ clipPath: `inset(0 ${100 - compareSlider}% 0 0)` }}
+              >
+                <img
+                  src={project.before_image}
+                  alt={`${project.project_name} Site Before`}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div
+                className="absolute top-0 bottom-0 w-0.5 bg-gold shadow-[0_0_12px_rgba(240,208,138,0.9)] pointer-events-none"
+                style={{ left: `${compareSlider}%` }}
+              />
+              <span className="absolute top-3 left-3 px-2.5 py-1 rounded bg-black/75 text-white text-xs font-semibold">
+                BEFORE / BASE SITE
+              </span>
+              <span className="absolute top-3 right-3 px-2.5 py-1 rounded bg-emerald-600/90 text-white text-xs font-semibold">
+                AFTER / COMPLETED
+              </span>
+            </div>
+            <div className="mt-4 w-full max-w-md flex items-center gap-3 text-xs text-cream/80">
+              <span>Before</span>
+              <input
+                type="range"
+                min={5}
+                max={95}
+                value={compareSlider}
+                onChange={(e) => setCompareSlider(Number(e.target.value))}
+                aria-label="Before and after comparison slider"
+                className="flex-1 accent-[#D4A853] cursor-pointer"
+              />
+              <span>After</span>
+            </div>
+          </div>
+        ) : (
         <div
           className="relative flex-1 min-h-[48vh] lg:min-h-0 flex items-center justify-center overflow-hidden select-none bg-black/50"
           onTouchStart={handleTouchStart}
@@ -328,6 +395,7 @@ export function ProjectGalleryModal({
             </button>
           </div>
         </div>
+        )}
 
         {/* Project Details & Enquiry Sidebar */}
         <aside className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-white/10 bg-wood-dark/95 p-5 sm:p-6 flex flex-col justify-between gap-5 overflow-y-auto">
@@ -341,6 +409,7 @@ export function ProjectGalleryModal({
               </h3>
               <p className="text-xs text-cream/70 mt-1">
                 Category: <span className="text-gold-light">{project.category}</span>
+                {project.property_type ? ` • Type: ${project.property_type}` : ''}
                 {project.location ? ` • Location: ${project.location}` : ''}
               </p>
             </div>
@@ -349,7 +418,7 @@ export function ProjectGalleryModal({
 
             <div className="rounded-lg bg-white/5 border border-white/10 p-3.5 text-xs text-cream/75 space-y-1.5">
               <p className="font-semibold text-cream">Included Craftsmanship:</p>
-              <p>• In-house wood factory precision finish</p>
+              <p>• Manufactured at our Mysore wood factory</p>
               <p>• Soft-close branded hardware &amp; moisture-resistant boards</p>
               <p>• Click image or use + / − to zoom, swipe or arrows to browse</p>
             </div>

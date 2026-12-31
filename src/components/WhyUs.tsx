@@ -1,84 +1,190 @@
-import { Award, ChefHat, DoorClosed, Paintbrush, Sparkles, Tv } from 'lucide-react';
+import {
+  Armchair,
+  BedDouble,
+  ChefHat,
+  DoorClosed,
+  Home,
+  Layers,
+  Paintbrush,
+  Sofa,
+  Sparkles,
+  Tv,
+  Box,
+} from 'lucide-react';
 import type { ServiceItem } from '../types/database';
 
 interface WhyUsProps {
   services: ServiceItem[];
   onSelectServiceCategory: (category: string) => void;
+  onJumpTo3DRoom: (roomId: 'living' | 'kitchen' | 'bedroom' | 'wardrobe' | 'dining' | 'tv' | 'apartment') => void;
   onOpenQuote: (serviceName: string) => void;
 }
 
-const iconMap: Record<string, typeof Award> = {
-  award: Award,
-  paintbrush: Paintbrush,
-  tv: Tv,
-  'door-closed': DoorClosed,
-  'chef-hat': ChefHat,
-};
+const CORE_SERVICES: Array<{
+  name: string;
+  description: string;
+  icon: typeof Home;
+  category?: string;
+  room3d?: 'living' | 'kitchen' | 'bedroom' | 'wardrobe' | 'dining' | 'tv' | 'apartment';
+}> = [
+  {
+    name: 'Complete Home Interiors',
+    description:
+      'End-to-end turnkey home design, factory modular manufacturing in Mysore, and precision installation in Hyderabad and surrounding areas.',
+    icon: Home,
+    category: 'Complete Home Interiors',
+    room3d: 'apartment',
+  },
+  {
+    name: 'Modular Kitchen Design',
+    description:
+      'L-shaped, U-shaped, parallel, island, and straight modular kitchens crafted with moisture-resistant boards and smooth hardware.',
+    icon: ChefHat,
+    category: 'Kitchens',
+    room3d: 'kitchen',
+  },
+  {
+    name: 'Wardrobe Design',
+    description:
+      'Sliding, hinged, and walk-in wardrobes engineered in our Mysore factory with organized loft and accessory storage.',
+    icon: DoorClosed,
+    category: 'Wardrobes',
+    room3d: 'wardrobe',
+  },
+  {
+    name: 'Living Room Design',
+    description:
+      'Cohesive living spaces uniting custom panelling, console storage, seating harmony, and warm ambient lighting.',
+    icon: Sofa,
+    category: 'Living Rooms',
+    room3d: 'living',
+  },
+  {
+    name: 'TV Unit Design',
+    description:
+      'Architectural entertainment walls with concealed cable routing, fluted wood slats, stone laminates, and floating cabinets.',
+    icon: Tv,
+    category: 'Living Rooms',
+    room3d: 'tv',
+  },
+  {
+    name: 'Bedroom Interiors',
+    description:
+      'Restful master and guest bedrooms with bespoke headboards, study desks, bedside consoles, and integrated storage.',
+    icon: BedDouble,
+    category: 'Bedrooms',
+    room3d: 'bedroom',
+  },
+  {
+    name: 'False Ceiling and POP Design',
+    description:
+      'Layered Plaster of Paris (POP) ceiling profiles with warm cove lighting that elevate spatial depth and atmosphere.',
+    icon: Paintbrush,
+    category: 'Living Rooms',
+    room3d: 'living',
+  },
+  {
+    name: 'Custom Furniture',
+    description:
+      'Made-to-measure crockery units, dining consoles, foyer benches, pooja mandirs, and study workstations.',
+    icon: Armchair,
+    category: 'Complete Home Interiors',
+    room3d: 'dining',
+  },
+  {
+    name: 'Complete Residential Interior Solutions',
+    description:
+      'Single-point responsibility from 3D concept visualization to Mysore factory fabrication and timely handover.',
+    icon: Layers,
+    category: 'Complete Home Interiors',
+    room3d: 'apartment',
+  },
+];
 
-const serviceToCategory: Record<string, string> = {
-  'POP Design': 'POP Design',
-  'TV Unit Design': 'TV Units',
-  'Wardrobe Design': 'Wardrobes',
-  'Modern Kitchen': 'Modular Kitchen',
-};
+export function WhyUs({
+  services,
+  onSelectServiceCategory,
+  onJumpTo3DRoom,
+  onOpenQuote,
+}: WhyUsProps) {
+  const mergedServices = CORE_SERVICES.map((core) => {
+    const dbMatch = services.find(
+      (s) => s.service_name.toLowerCase() === core.name.toLowerCase()
+    );
+    return {
+      ...core,
+      description: dbMatch?.description || core.description,
+    };
+  });
 
-export function WhyUs({ services, onSelectServiceCategory, onOpenQuote }: WhyUsProps) {
-  const handleCardClick = (serviceName: string) => {
-    const mappedCategory = serviceToCategory[serviceName];
-    if (mappedCategory) {
-      onSelectServiceCategory(mappedCategory);
-      const projectsSection = document.getElementById('projects');
-      if (projectsSection) {
-        projectsSection.scrollIntoView({ behavior: 'smooth' });
-      }
+  const handleOpenPortfolio = (category?: string, fallbackName?: string) => {
+    if (category) {
+      onSelectServiceCategory(category);
+      document.getElementById('our-projects')?.scrollIntoView({ behavior: 'smooth' });
     } else {
-      onOpenQuote(serviceName);
+      onOpenQuote(fallbackName || 'Interior Design');
     }
   };
 
   return (
-    <section id="why-us" className="section-padding bg-obsidian-ambient relative overflow-hidden">
+    <section
+      id="our-designs"
+      className="section-padding bg-obsidian-ambient relative overflow-hidden border-t border-gold/20"
+    >
       <div className="container-max">
         <div className="text-center mb-12">
-          <p className="text-gold font-medium mb-2">Why Choose Us</p>
-          <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-            What Makes Us Different
+          <p className="font-mono text-xs uppercase tracking-[0.22em] text-gold mb-2">
+            Our Designs &amp; Capabilities
+          </p>
+          <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#1C1917] mb-4">
+            Complete Residential Interior Solutions
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            We combine traditional craftsmanship with modern design principles to create interiors
-            that stand the test of time. Click any specialty to view completed projects or request a
-            quote.
+          <p className="text-[#57534E] max-w-2xl mx-auto">
+            Backed by 13+ years of interior craftsmanship, 37+ completed projects, and our wood
+            manufacturing factory in Mysore—serving homeowners across Hyderabad and surrounding
+            areas.
           </p>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {services.map((service) => {
-            const Icon = iconMap[service.icon_name ?? ''] ?? Sparkles;
-            const mappedCategory = serviceToCategory[service.service_name];
+          {mergedServices.map((service) => {
+            const Icon = service.icon ?? Sparkles;
 
             return (
-              <button
-                key={service.id}
-                type="button"
-                onClick={() => handleCardClick(service.service_name)}
-                className="group relative overflow-hidden card-elevated p-8 text-center hover:border-gold/50 hover:bg-gold/5 transition-all duration-300 cursor-pointer flex flex-col items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:-translate-y-1 hover:shadow-elevated"
+              <div
+                key={service.name}
+                className="group relative overflow-hidden card-elevated p-7 flex flex-col justify-between hover:border-gold/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated"
               >
-                <div className="flex flex-col items-center">
-                  <div className="inline-flex p-4 rounded-full bg-gold/10 group-hover:bg-gold/20 border border-gold/20 mb-6 transition-colors duration-300">
-                    <Icon className="w-8 h-8 text-gold group-hover:text-[#9A6B16] transition-colors duration-300" />
+                <div>
+                  <div className="inline-flex p-3.5 rounded-2xl bg-gold/10 group-hover:bg-gold/20 border border-gold/25 mb-5 transition-colors">
+                    <Icon className="w-7 h-7 text-gold" />
                   </div>
-                  <h3 className="text-xl font-serif font-semibold text-[#1C1917] group-hover:text-[#9A6B16] mb-3 transition-colors duration-300">
-                    {service.service_name}
+                  <h3 className="text-xl font-serif font-semibold text-[#1C1917] mb-2.5">
+                    {service.name}
                   </h3>
-                  <p className="text-muted-foreground group-hover:text-[#1C1917] transition-colors duration-300 text-sm leading-relaxed">
-                    {service.description}
-                  </p>
+                  <p className="text-sm text-[#57534E] leading-relaxed">{service.description}</p>
                 </div>
 
-                <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gold group-hover:text-[#9A6B16] transition-colors">
-                  {mappedCategory ? `Explore ${mappedCategory} →` : 'Book Consultation →'}
-                </span>
-              </button>
+                <div className="mt-6 pt-4 border-t border-gold/15 flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenPortfolio(service.category, service.name)}
+                    className="text-xs font-semibold uppercase tracking-wider text-gold hover:text-[#9A6B16] transition-colors cursor-pointer"
+                  >
+                    View Projects →
+                  </button>
+                  {service.room3d && (
+                    <button
+                      type="button"
+                      onClick={() => onJumpTo3DRoom(service.room3d!)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#1C1917] text-[#F0D08A] hover:bg-gold hover:text-[#1C1917] transition-colors cursor-pointer"
+                    >
+                      <Box className="w-3 h-3" />
+                      <span>Preview in 3D</span>
+                    </button>
+                  )}
+                </div>
+              </div>
             );
           })}
         </div>

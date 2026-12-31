@@ -1,59 +1,81 @@
-import { Award, CheckCircle2, Compass, Factory, ShieldCheck } from 'lucide-react';
+import { Award, CheckCircle2, Compass, Factory, MapPin, ShieldCheck } from 'lucide-react';
 
-const highlights = [
-  'Certified & Registered Architect',
-  '10 Years Written Assurance on Plywood',
-  'Budget-Friendly Interiors, Zero Compromise',
-  'Timely Delivery & After-Sales Support',
+const HIGHLIGHTS = [
+  '13+ Years of Interior Craftsmanship',
+  '37+ Completed Residential Projects',
+  'Own Wood Manufacturing Factory in Mysore',
+  'Serving Hyderabad & Surrounding Areas',
 ];
 
-const pillars = [
+const PILLARS = [
   {
     icon: Factory,
-    title: 'Own Plywood Unit in Mysore',
+    title: 'Mysore Wood Manufacturing Factory',
     description:
-      'Manufacturing technology equal to Century—we are direct vendors supplying plywood to Austin & Century.',
+      'Every kitchen cabinet, wardrobe carcase, and modular panel is machine-cut and edge-banded at our dedicated Mysore manufacturing facility.',
   },
   {
     icon: Award,
-    title: '15+ Years Interior Excellence',
+    title: '13+ Years & 37+ Completed Projects',
     description:
-      'Over fifteen years of trusted craftsmanship across 50+ completed projects with highly satisfied homeowners.',
+      'More than a decade of residential interior execution across apartments, independent houses, and villas.',
   },
   {
     icon: ShieldCheck,
-    title: '10 Years Written Plywood Assurance',
+    title: 'Honest Materials & Factory QA',
     description:
-      'Written 10-year assurance on plywood plus 10-year warranty on stainless steel kitchen pull-out baskets.',
+      'Transparent plywood grading (MR, BWR, BWP Gurjan), hardware specifications, and clean site finishing.',
   },
   {
-    icon: Compass,
-    title: 'Certified & Registered Architect',
+    icon: MapPin,
+    title: 'Hyderabad & Surrounding Areas',
     description:
-      'Space-planned by certified architects so every kitchen, wardrobe, study, and TV unit fits with precision.',
+      'Dedicated consultation, site measurement, and installation teams serving homeowners across Hyderabad.',
+  },
+];
+
+const PROCESS_STEPS = [
+  {
+    step: '01',
+    title: 'Design & 3D Visualization',
+    desc: 'Requirement mapping, space planning, 3D room walkthroughs, and approved finish selection.',
+  },
+  {
+    step: '02',
+    title: 'Mysore Factory Manufacturing',
+    desc: 'Automated panel cutting, pressing, and seamless PUR/EVA edge-banding under strict factory tolerances.',
+  },
+  {
+    step: '03',
+    title: 'Quality Verification',
+    desc: 'Moisture-grade check, hardware fitment verification, and protective flat-pack dispatch to site.',
+  },
+  {
+    step: '04',
+    title: 'Clean Site Installation',
+    desc: 'Trained modular installers assemble kitchens, wardrobes, and TV walls cleanly for key handover.',
   },
 ];
 
 const MARQUEE_ITEMS = [
-  'Own Plywood Unit in Mysore',
-  '15+ Years Excellence',
-  '50+ Completed Projects Nationwide',
-  '10 Years Written Plywood Assurance',
-  '10 Years SS Basket Warranty',
-  'Certified & Registered Architects',
-  'Technology Equal to Century · Austin & Century Vendor',
+  'Own Wood Manufacturing Factory in Mysore',
+  '13+ Years Experience',
+  '37+ Completed Projects',
+  'Serving Hyderabad & Surrounding Areas',
+  'Custom-Designed Modular Interiors',
+  'Complete Residential Interior Solutions',
 ];
 
 export function About() {
   return (
-    <section id="about" className="bg-obsidian-elevated relative overflow-hidden border-t border-gold/20">
-      {/* Luxury Trust Ticker Ribbon */}
+    <section id="about-us" className="bg-obsidian-elevated relative overflow-hidden border-t border-gold/20">
+      {/* Heritage Ribbon */}
       <div className="border-b border-gold/25 bg-[#FAF7F0]/85 backdrop-blur-md py-3 overflow-hidden select-none">
         <div className="animate-marquee items-center gap-8 text-xs font-mono uppercase tracking-[0.2em] text-[#8C6115]">
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((text, idx) => (
             <span key={idx} className="inline-flex items-center gap-8 whitespace-nowrap">
               <span>{text}</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10B981]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             </span>
           ))}
         </div>
@@ -61,81 +83,85 @@ export function About() {
 
       <div className="section-padding">
         <div className="container-max">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="grid lg:grid-cols-2 gap-12 items-center mb-14">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.22em] text-gold mb-2">
-                Craftsmanship &amp; Factory Heritage
+                About SMR Modulars
               </p>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#1C1917] mb-6">
-                Transforming Spaces with{' '}
-                <span className="text-gradient-gold italic">Passion &amp; Precision</span>
+                Precision Craftsmanship from{' '}
+                <span className="text-gradient-gold italic">Mysore Factory to Your Home</span>
               </h2>
-              <p className="text-muted-foreground leading-relaxed mb-6">
-                At SMR Modulars, we bring 15+ years of interior design expertise backed by our own
-                plywood manufacturing unit in Mysore—built with technology equal to Century, as
-                vendors supplying plywood to leading brands like Austin &amp; Century.
+              <p className="text-[#44403C] leading-relaxed mb-5">
+                With over 13 years of interior designing and modular furniture experience and 37+
+                completed projects, SMR Modulars delivers custom residential interiors tailored for
+                independent houses, villas, and modern apartments across Hyderabad and surrounding
+                areas.
               </p>
-              <p className="text-muted-foreground leading-relaxed mb-8">
-                Led by certified &amp; registered architects and skilled craftsmen, we deliver
-                budget-friendly modular interiors without ever compromising on quality—backed by a
-                10-year written assurance on plywood.
+              <p className="text-[#44403C] leading-relaxed mb-7">
+                Because we manufacture modular joinery directly at our own wood manufacturing
+                factory in Mysore, homeowners benefit from consistent factory edge quality, honest
+                material specifications, and dependable site execution.
               </p>
-
-              {/* Editorial Flagship Interior Card */}
-              <div className="relative rounded-2xl overflow-hidden border border-gold/30 mb-8 group shadow-medium">
-                <img
-                  src="/images/smr/hero-interior.jpg"
-                  alt="SMR Modulars Mysore Factory Bespoke Finish"
-                  className="w-full h-44 sm:h-52 object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#06080C] via-[#06080C]/35 to-transparent" />
-                <div className="absolute bottom-3.5 left-4 right-4 flex flex-wrap items-end justify-between gap-2">
-                  <div>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">
-                      Mysore Own Manufacturing Unit
-                    </span>
-                    <p className="text-white font-serif font-semibold text-base">
-                      Zero Middlemen · Direct Factory Precision
-                    </p>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 backdrop-blur-md">
-                    10-Yr Written Warranty
-                  </span>
-                </div>
-              </div>
 
               <div className="grid sm:grid-cols-2 gap-3">
-                {highlights.map((item) => (
-                  <div key={item} className="flex items-center gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-gold shrink-0" />
-                    <span className="text-foreground font-medium text-sm">{item}</span>
+                {HIGHLIGHTS.map((item) => (
+                  <div key={item} className="flex items-center gap-2.5 text-sm text-[#1C1917]">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                    <span className="font-medium">{item}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="grid gap-5">
-              {pillars.map((pillar) => {
+            <div className="grid sm:grid-cols-2 gap-4">
+              {PILLARS.map((pillar) => {
                 const Icon = pillar.icon;
                 return (
-                  <div
-                    key={pillar.title}
-                    className="card-elevated luxury-card-glow p-5 flex items-start gap-4"
-                  >
-                    <div className="p-3 rounded-xl bg-gold/10 border border-gold/25 shrink-0">
-                      <Icon className="w-6 h-6 text-gold" />
+                  <div key={pillar.title} className="card-elevated p-5 space-y-2.5">
+                    <div className="inline-flex p-2.5 rounded-xl bg-gold/12 border border-gold/25">
+                      <Icon className="w-5 h-5 text-gold" />
                     </div>
-                    <div>
-                      <h3 className="text-lg font-serif font-semibold text-[#1C1917] mb-1">
-                        {pillar.title}
-                      </h3>
-                      <p className="text-muted-foreground text-sm leading-relaxed">
-                        {pillar.description}
-                      </p>
-                    </div>
+                    <h3 className="text-base font-serif font-semibold text-[#1C1917]">
+                      {pillar.title}
+                    </h3>
+                    <p className="text-xs text-[#57534E] leading-relaxed">{pillar.description}</p>
                   </div>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Design -> Manufacturing -> Installation Workflow */}
+          <div className="card-elevated p-6 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-gold">
+                  How We Deliver
+                </p>
+                <h3 className="text-2xl font-serif font-bold text-[#1C1917]">
+                  Design → Mysore Manufacturing → Installation
+                </h3>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#57534E]">
+                <Compass className="w-4 h-4 text-gold" />
+                Single-Point Accountability
+              </span>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {PROCESS_STEPS.map((item) => (
+                <div
+                  key={item.step}
+                  className="rounded-xl bg-[#FAF7F0] border border-gold/20 p-5 space-y-2"
+                >
+                  <span className="font-mono text-xs font-bold text-gold">{item.step}</span>
+                  <h4 className="text-base font-serif font-semibold text-[#1C1917]">
+                    {item.title}
+                  </h4>
+                  <p className="text-xs text-[#57534E] leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
             </div>
           </div>
         </div>

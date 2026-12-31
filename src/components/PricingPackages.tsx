@@ -107,13 +107,14 @@ export function PricingPackages({ onRequestQuote }: PricingPackagesProps) {
     <section id="pricing" className="section-padding bg-obsidian-ambient relative overflow-hidden border-t border-gold/20">
       <div className="container-max">
         <div className="text-center mb-12">
-          <p className="text-gold font-medium mb-2">Transparent Factory Pricing</p>
+          <p className="text-gold font-medium mb-2">Indicative Rate Guide</p>
           <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-            Home Interior Packages &amp; Quotation
+            Home Interior Packages &amp; Preliminary Estimator
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Direct pricing from our Mysore plywood manufacturing unit—with 10 years written
-            assurance on plywood and zero hidden charges.
+            Indicative planning tiers from our Mysore wood manufacturing factory—serving
+            Hyderabad and surrounding areas. Final formal quotations follow site measurement and
+            material confirmation.
           </p>
         </div>
 
@@ -234,16 +235,16 @@ export function PricingPackages({ onRequestQuote }: PricingPackagesProps) {
               </div>
               <div>
                 <h3 className="text-xl font-serif font-bold text-foreground">
-                  Instant Sq.Ft Cost Estimator
+                  Indicative Sq.Ft Cost Estimator
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Calculate an approximate estimate using SMR Modulars&apos; official rate card
+                  Preliminary estimate only—not a binding final quotation
                 </p>
               </div>
             </div>
             <div className="inline-flex items-center gap-1.5 text-xs font-medium text-primary bg-background px-3 py-1.5 rounded-full border border-border">
               <ShieldCheck className="w-4 h-4 text-gold" />
-              <span>10 Years Written Plywood Assurance</span>
+              <span>Mysore Wood Factory Direct</span>
             </div>
           </div>
 

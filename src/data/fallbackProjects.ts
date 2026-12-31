@@ -4,11 +4,14 @@ export const FALLBACK_PROJECTS: Project[] = [
   {
     id: 1,
     project_name: 'Modern Modular Kitchen',
-    category: 'Modular Kitchen',
+    category: 'Kitchens',
+    property_type: '3BHK Apartment',
     description:
-      'Acrylic & high-gloss laminate kitchen built with BWR/Pure Gurjan Mysore plywood, SS pull-out baskets, and quartz counters.',
+      'Acrylic & high-gloss laminate modular kitchen crafted with waterproof Mysore factory plywood, tall pantry pull-outs, and quartz countertops.',
     location: 'Hyderabad',
     cover_image: '/images/smr/kitchen-1.jpg',
+    before_image: '/images/details/kitchen-drawers.jpg',
+    after_image: '/images/smr/kitchen-1.jpg',
     created_at: '2026-01-10T00:00:00Z',
     is_featured: true,
     project_images: [
@@ -16,17 +19,20 @@ export const FALLBACK_PROJECTS: Project[] = [
       { id: 102, project_id: 1, image_url: '/images/details/kitchen-pantry.jpg', image_title: 'Tall Pantry Pull-Out Storage', display_order: 2 },
       { id: 103, project_id: 1, image_url: '/images/details/kitchen-countertop.jpg', image_title: 'Quartz Countertop & Under-Cabinet LED', display_order: 3 },
       { id: 104, project_id: 1, image_url: '/images/details/kitchen-drawers.jpg', image_title: 'Tandem Soft-Close Cutlery Drawers', display_order: 4 },
-      { id: 105, project_id: 1, image_url: '/images/smr/kitchen-2.jpg', image_title: 'Completed Island Overview', display_order: 5 },
+      { id: 105, project_id: 1, image_url: '/images/smr/kitchen-2.jpg', image_title: 'Completed Kitchen Overview', display_order: 5 },
     ],
   },
   {
     id: 2,
     project_name: 'Walk-In Hinged & Sliding Wardrobe',
     category: 'Wardrobes',
+    property_type: '3BHK Apartment',
     description:
-      'Floor-to-ceiling wardrobe suite crafted in 19mm Mysore plywood with 1MM outer color mica, 0.8mm fabric interior, and soft-close hardware.',
-    location: 'Bengaluru',
+      'Floor-to-ceiling wardrobe suite crafted in 19mm Mysore plywood with exterior color mica, fabric interior laminate, and soft-close hardware.',
+    location: 'Hyderabad',
     cover_image: '/images/smr/wardrobe-1.jpg',
+    before_image: '/images/details/wardrobe-interior.jpg',
+    after_image: '/images/smr/wardrobe-1.jpg',
     created_at: '2026-01-12T00:00:00Z',
     is_featured: true,
     project_images: [
@@ -39,11 +45,14 @@ export const FALLBACK_PROJECTS: Project[] = [
   {
     id: 3,
     project_name: 'Fluted Walnut Entertainment TV Wall',
-    category: 'TV Units',
+    category: 'Living Rooms',
+    property_type: 'Independent House',
     description:
       'Bespoke marble-finish and fluted timber entertainment wall with floating handleless credenza and concealed cable routing.',
     location: 'Hyderabad',
     cover_image: '/images/smr/tv-unit-1.jpg',
+    before_image: '/images/details/tv-fluted-panel.jpg',
+    after_image: '/images/smr/tv-unit-1.jpg',
     created_at: '2026-01-14T00:00:00Z',
     is_featured: true,
     project_images: [
@@ -54,27 +63,31 @@ export const FALLBACK_PROJECTS: Project[] = [
   },
   {
     id: 4,
-    project_name: 'Open-Plan Luxury Living Room',
-    category: 'Living Room',
+    project_name: 'Open-Plan Luxury Turnkey Home',
+    category: 'Complete Home Interiors',
+    property_type: 'Villa / Duplex',
     description:
-      'Complete architect-designed living room combining custom paneling, crockery display units, and warm architectural cove lighting.',
-    location: 'Mysore',
+      'Complete residential interior execution combining living seating paneling, dining crockery units, and stepped POP false ceiling lighting.',
+    location: 'Hyderabad',
     cover_image: '/images/smr/living-room-1.jpg',
+    before_image: '/images/details/living-open-plan.jpg',
+    after_image: '/images/smr/living-room-1.jpg',
     created_at: '2026-01-16T00:00:00Z',
     is_featured: true,
     project_images: [
       { id: 401, project_id: 4, image_url: '/images/smr/living-room-1.jpg', image_title: 'Living Room Lounge & Wall Finish', display_order: 1 },
       { id: 402, project_id: 4, image_url: '/images/details/living-open-plan.jpg', image_title: 'Open Dining & Storage Perspective', display_order: 2 },
-      { id: 403, project_id: 4, image_url: '/images/smr/hero-interior.jpg', image_title: 'Warm Lighting & Lounge Suite', display_order: 3 },
+      { id: 403, project_id: 4, image_url: '/images/smr/pop-1.jpg', image_title: 'Living Ceiling Recessed Lighting', display_order: 3 },
     ],
   },
   {
     id: 5,
     project_name: 'Tandem Glossy L-Shaped Kitchen',
-    category: 'Modular Kitchen',
+    category: 'Kitchens',
+    property_type: '3BHK Apartment',
     description:
       'L-shaped modular kitchen engineered with heavy-duty Tandem channels, corner organizers, and stain-resistant acrylic shutters.',
-    location: 'Vijayawada',
+    location: 'Secunderabad',
     cover_image: '/images/smr/kitchen-2.jpg',
     created_at: '2026-01-18T00:00:00Z',
     is_featured: false,
@@ -87,9 +100,10 @@ export const FALLBACK_PROJECTS: Project[] = [
   {
     id: 6,
     project_name: 'Warm Matte Parallel Kitchen',
-    category: 'Modular Kitchen',
+    category: 'Kitchens',
+    property_type: '2BHK Apartment',
     description:
-      'Compact parallel wet & dry kitchen built on BWP Pure Gurjan plywood with 10-year written waterproof assurance.',
+      'Compact parallel wet & dry kitchen built on BWP Gurjan Mysore plywood with seamless overhead loft storage.',
     location: 'Hyderabad',
     cover_image: '/images/smr/kitchen-3.jpg',
     created_at: '2026-01-20T00:00:00Z',
@@ -102,10 +116,11 @@ export const FALLBACK_PROJECTS: Project[] = [
   {
     id: 7,
     project_name: 'Backlit Marble Media Console',
-    category: 'TV Units',
+    category: 'Living Rooms',
+    property_type: '3BHK Apartment',
     description:
       'Floating marble-vein backdrop with warm perimeter LED strips and push-to-open storage drawers.',
-    location: 'Chennai',
+    location: 'Kondapur, Hyderabad',
     cover_image: '/images/smr/tv-unit-2.jpg',
     created_at: '2026-01-22T00:00:00Z',
     is_featured: false,
@@ -117,10 +132,11 @@ export const FALLBACK_PROJECTS: Project[] = [
   {
     id: 8,
     project_name: 'Minimalist Living Room TV Showcase',
-    category: 'TV Units',
+    category: 'Living Rooms',
+    property_type: '2BHK Apartment',
     description:
       'Clean contemporary TV unit combining matte mica shutters and asymmetrical open shelf niches.',
-    location: 'Tirupati',
+    location: 'Hyderabad',
     cover_image: '/images/smr/tv-unit-3.jpg',
     created_at: '2026-01-24T00:00:00Z',
     is_featured: false,
@@ -131,11 +147,12 @@ export const FALLBACK_PROJECTS: Project[] = [
   },
   {
     id: 9,
-    project_name: 'Designer Full-Height TV & Crockery Unit',
-    category: 'TV Units',
+    project_name: 'Full-Height TV & Crockery Wall',
+    category: 'Complete Home Interiors',
+    property_type: '3BHK Apartment',
     description:
       'Integrated living-cum-dining media wall paired with fluted glass display cabinets and warm interior lighting.',
-    location: 'Hyderabad',
+    location: 'Gachibowli, Hyderabad',
     cover_image: '/images/smr/tv-unit-4.jpg',
     created_at: '2026-01-26T00:00:00Z',
     is_featured: false,
@@ -148,9 +165,10 @@ export const FALLBACK_PROJECTS: Project[] = [
     id: 10,
     project_name: 'Bronze Glass Sliding Wardrobe Suite',
     category: 'Wardrobes',
+    property_type: 'Independent House',
     description:
-      'Alu-profile tinted glass doors with built-in sensor strip lighting and velvet accessory pull-outs.',
-    location: 'Bengaluru',
+      'Anodized alu-profile tinted glass doors with built-in sensor strip lighting and accessory pull-outs.',
+    location: 'Jubilee Hills, Hyderabad',
     cover_image: '/images/smr/wardrobe-2.jpg',
     created_at: '2026-01-28T00:00:00Z',
     is_featured: false,
@@ -164,9 +182,10 @@ export const FALLBACK_PROJECTS: Project[] = [
     id: 11,
     project_name: 'Master Suite Loft-Top Wardrobe',
     category: 'Wardrobes',
+    property_type: '3BHK Apartment',
     description:
       'Full-height bedroom wardrobe with seamless overhead loft compartments for maximum seasonal storage.',
-    location: 'Mysore',
+    location: 'Madhapur, Hyderabad',
     cover_image: '/images/smr/wardrobe-3.jpg',
     created_at: '2026-01-30T00:00:00Z',
     is_featured: false,
@@ -179,9 +198,10 @@ export const FALLBACK_PROJECTS: Project[] = [
     id: 12,
     project_name: 'Two-Tone Matte Wardrobe & Dresser',
     category: 'Wardrobes',
+    property_type: '3BHK Apartment',
     description:
       'Warm cream and walnut laminate combination paired with a sleek floating dressing console and backlit mirror.',
-    location: 'Visakhapatnam',
+    location: 'Hyderabad',
     cover_image: '/images/smr/wardrobe-4.jpg',
     created_at: '2026-02-01T00:00:00Z',
     is_featured: false,
@@ -194,9 +214,10 @@ export const FALLBACK_PROJECTS: Project[] = [
   {
     id: 13,
     project_name: 'Stepped Architectural POP Cove Ceiling',
-    category: 'POP Design',
+    category: 'Complete Home Interiors',
+    property_type: 'Independent House',
     description:
-      'Multi-layered Plaster of Paris ceiling with recessed 3000K profile lighting, magnetic tracks, and warm ambient glow.',
+      'Multi-layered Plaster of Paris ceiling with recessed 3000K profile lighting, concealed pelmets, and warm ambient glow.',
     location: 'Hyderabad',
     cover_image: '/images/smr/pop-1.jpg',
     created_at: '2026-02-03T00:00:00Z',
@@ -209,10 +230,11 @@ export const FALLBACK_PROJECTS: Project[] = [
   {
     id: 14,
     project_name: 'Curved Minimalist False Ceiling',
-    category: 'POP Design',
+    category: 'Complete Home Interiors',
+    property_type: '3BHK Apartment',
     description:
-      'Soft-radius GYPROC & POP designer ceiling preserving ceiling height while concealing curtain pelmets and AC vents.',
-    location: 'Bengaluru',
+      'Soft-radius POP designer ceiling preserving ceiling height while concealing curtain pelmets and AC vents.',
+    location: 'Hyderabad',
     cover_image: '/images/smr/pop-2.jpg',
     created_at: '2026-02-05T00:00:00Z',
     is_featured: false,
@@ -224,11 +246,14 @@ export const FALLBACK_PROJECTS: Project[] = [
   {
     id: 15,
     project_name: 'Master Bedroom Upholstered Suite',
-    category: 'Bedroom',
+    category: 'Bedrooms',
+    property_type: '3BHK Apartment',
     description:
       'Complete master bedroom interior with cushioned headboard paneling, floating side tables, and integrated study desk.',
     location: 'Hyderabad',
     cover_image: '/images/smr/bedroom-1.jpg',
+    before_image: '/images/details/bedroom-study.jpg',
+    after_image: '/images/smr/bedroom-1.jpg',
     created_at: '2026-02-07T00:00:00Z',
     is_featured: false,
     project_images: [
@@ -240,44 +265,17 @@ export const FALLBACK_PROJECTS: Project[] = [
   {
     id: 16,
     project_name: 'Modern Guest Bedroom & Study Suite',
-    category: 'Bedroom',
+    category: 'Bedrooms',
+    property_type: '2BHK Apartment',
     description:
       'Space-saving modular study table, overhead book storage, and bespoke hydraulic bed base crafted in Mysore factory plywood.',
-    location: 'Mysore',
+    location: 'Hyderabad',
     cover_image: '/images/smr/bedroom-2.jpg',
     created_at: '2026-02-09T00:00:00Z',
     is_featured: false,
     project_images: [
       { id: 1601, project_id: 16, image_url: '/images/smr/bedroom-2.jpg', image_title: 'Guest Suite & Storage Bed', display_order: 1 },
       { id: 1602, project_id: 16, image_url: '/images/details/bedroom-study.jpg', image_title: 'Compact Study Workstation', display_order: 2 },
-    ],
-  },
-  {
-    id: 17,
-    project_name: 'Floating Teak Vanity & Mirror Bath',
-    category: 'Bathroom',
-    description:
-      'Boiling-water-proof Gurjan/HDHMR bathroom vanity unit with quartz countertop and backlit anti-fog LED mirror.',
-    location: 'Hyderabad',
-    cover_image: '/images/smr/bathroom-1.jpg',
-    created_at: '2026-02-11T00:00:00Z',
-    is_featured: false,
-    project_images: [
-      { id: 1701, project_id: 17, image_url: '/images/smr/bathroom-1.jpg', image_title: 'Floating Vanity & Mirror Cabinet', display_order: 1 },
-    ],
-  },
-  {
-    id: 18,
-    project_name: 'Minimalist Spa Powder Room Vanity',
-    category: 'Bathroom',
-    description:
-      'Moisture-resistant modular bathroom storage topped with monolithic marble counter and concealed laundry pullout.',
-    location: 'Bengaluru',
-    cover_image: '/images/smr/bathroom-2.jpg',
-    created_at: '2026-02-13T00:00:00Z',
-    is_featured: false,
-    project_images: [
-      { id: 1801, project_id: 18, image_url: '/images/smr/bathroom-2.jpg', image_title: 'Spa Vanity & Concealed Storage', display_order: 1 },
     ],
   },
 ];

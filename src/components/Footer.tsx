@@ -11,8 +11,9 @@ export function Footer() {
               SMR <span className="text-gold">Modulars</span>
             </h3>
             <p className="text-[#57534E] text-sm leading-relaxed">
-              Transforming spaces with 15+ years of excellence. Own Mysore plywood manufacturing
-              unit, certified architects, and 10-year written assurance on plywood.
+              Beyond Interiors. Beyond Imagination. 13+ years of interior designing &amp; modular
+              furniture craftsmanship, 37+ completed projects, and our wood manufacturing factory in
+              Mysore—serving Hyderabad and surrounding areas.
             </p>
           </div>
 
@@ -26,28 +27,28 @@ export function Footer() {
                 Home
               </a>
               <a
-                href="#about"
+                href="#our-designs"
                 className="block text-[#57534E] hover:text-gold transition-colors duration-300 text-sm"
               >
-                About
+                Our Designs
               </a>
               <a
-                href="#why-us"
+                href="#experience-3d"
                 className="block text-[#57534E] hover:text-gold transition-colors duration-300 text-sm"
               >
-                Why Us
+                3D Experience
               </a>
               <a
-                href="#pricing"
+                href="#our-projects"
                 className="block text-[#57534E] hover:text-gold transition-colors duration-300 text-sm"
               >
-                Pricing
+                Our Projects
               </a>
               <a
-                href="#projects"
+                href="#about-us"
                 className="block text-[#57534E] hover:text-gold transition-colors duration-300 text-sm"
               >
-                Projects
+                About Us
               </a>
               <a
                 href="#contact"
